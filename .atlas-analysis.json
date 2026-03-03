@@ -1,0 +1,158 @@
+{
+  "projectType": "general",
+  "projectName": "LiquidBounce",
+  "projectDescription": "A free and open-source Minecraft hacked client built with Fabric",
+  "theme": "aspen",
+  "primaryColor": "#0080FF",
+  "lightColor": "#4DA6FF",
+  "darkColor": "#0066CC",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/modules",
+              "concepts/commands",
+              "concepts/scripts",
+              "concepts/themes"
+            ]
+          },
+          {
+            "group": "Modules",
+            "pages": [
+              "modules/overview",
+              "modules/combat",
+              "modules/movement",
+              "modules/player",
+              "modules/render",
+              "modules/world",
+              "modules/exploit",
+              "modules/misc",
+              "modules/fun"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/accounts",
+              "features/friends",
+              "features/proxy",
+              "features/cosmetics",
+              "features/marketplace",
+              "features/blink"
+            ]
+          },
+          {
+            "group": "Scripting",
+            "pages": [
+              "scripting/getting-started",
+              "scripting/api-reference",
+              "scripting/custom-modules",
+              "scripting/custom-commands",
+              "scripting/examples"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/config-system",
+              "advanced/event-system",
+              "advanced/deep-learning",
+              "advanced/rendering",
+              "advanced/mixins"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/building",
+              "development/contributing",
+              "development/architecture",
+              "development/debugging"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Module API",
+            "pages": [
+              "api/modules/module-class",
+              "api/modules/module-manager",
+              "api/modules/categories"
+            ]
+          },
+          {
+            "group": "Command API",
+            "pages": [
+              "api/commands/command-class",
+              "api/commands/command-manager"
+            ]
+          },
+          {
+            "group": "Script API",
+            "pages": [
+              "api/scripts/script-manager",
+              "api/scripts/bindings",
+              "api/scripts/polyglot"
+            ]
+          },
+          {
+            "group": "Event System",
+            "pages": [
+              "api/events/event-manager",
+              "api/events/event-types"
+            ]
+          },
+          {
+            "group": "Utilities",
+            "pages": [
+              "api/utils/rotation",
+              "api/utils/combat",
+              "api/utils/movement",
+              "api/utils/inventory",
+              "api/utils/render"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Module system with 8 categories (Combat, Movement, Player, Render, World, Exploit, Misc, Fun)",
+    "Custom script API with Polyglot support for creating modules and commands",
+    "Deep learning integration with PyTorch for advanced features",
+    "Customizable themes with Svelte-based UI",
+    "Account manager with multiple account support",
+    "Marketplace for community scripts and modules",
+    "Advanced rotation and combat systems",
+    "Cosmetics and client customization",
+    "Proxy support for network anonymity",
+    "Comprehensive event system for extensibility"
+  ],
+  "publicApiSurface": [
+    "ModuleManager - Manages all client modules",
+    "CommandManager - Handles command registration and execution",
+    "ScriptManager - Manages polyglot scripts",
+    "EventManager - Event bus for client events",
+    "ConfigSystem - Configuration persistence",
+    "RotationManager - Player rotation management",
+    "CombatManager - Combat state tracking",
+    "AccountManager - Multiple account management",
+    "ThemeManager - UI theme customization",
+    "MarketplaceManager - Community content marketplace"
+  ]
+}
