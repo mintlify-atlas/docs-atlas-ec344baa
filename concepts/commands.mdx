@@ -1,0 +1,490 @@
+---
+title: Command System
+description: Execute powerful commands to control LiquidBounce features through the chat interface
+icon: terminal
+---
+
+## Overview
+
+LiquidBounce's command system provides a powerful way to interact with the client through chat commands. Commands support auto-completion, parameter validation, subcommands, and custom aliases.
+
+<Note>
+  By default, the command prefix is `.` - you can change this in the command settings
+</Note>
+
+## Command Manager
+
+The `CommandManager` is the central registry for all commands. It handles command registration, execution, parsing, and auto-completion.
+
+```kotlin
+object CommandManager : Collection<Command> {
+    object GlobalSettings : ValueGroup("Commands") {
+        var prefix by text("Prefix", ".")
+        val hintCount by int("HintCount", 5, 0..10)
+    }
+}
+```
+
+<Info>
+  Source: `features/command/CommandManager.kt:97-117`
+</Info>
+
+## Command Categories
+
+Commands are organized into logical categories based on their functionality:
+
+<Tabs>
+  <Tab title="Client Commands">
+    Control core client features and settings
+    
+    - **friend** - Manage your friends list
+    - **toggle** - Enable/disable modules
+    - **bind** - Assign keybinds to modules
+    - **config** - Load and save configurations
+    - **script** - Manage custom scripts
+    - **hide** - Hide/show modules from the HUD
+    - **panic** - Emergency disable all modules
+    - **value** - Modify module settings
+    
+    <Info>Registered in `CommandManager.kt:124-170`</Info>
+  </Tab>
+  
+  <Tab title="In-Game Commands">
+    Interact with the game world and server
+    
+    - **ping** - Check server latency
+    - **tps** - Display server ticks per second
+    - **say** - Send chat messages
+    - **username** - Change display name
+    - **coordinates** - Show position coordinates
+    - **serverinfo** - Display server information
+    - **remoteview** - View other players' perspectives
+    
+    <Info>Commands in `features/command/commands/ingame/`</Info>
+  </Tab>
+  
+  <Tab title="Module Commands">
+    Module-specific command extensions
+    
+    - **xray** - Configure XRay block list
+    - **invsee** - View player inventories
+    - **teleport** - Teleport commands
+    - **vclip** - Vertical clip teleport
+    - **autoaccount** - Account manager commands
+    - **autodisable** - Configure auto-disable rules
+    
+    <Info>Commands in `features/command/commands/module/`</Info>
+  </Tab>
+  
+  <Tab title="Creative Commands">
+    Creative mode item manipulation (requires creative permissions)
+    
+    - **give** - Give items to yourself
+    - **rename** - Rename items
+    - **enchant** - Add enchantments
+    - **stack** - Stack items beyond limits
+    - **skull** - Get player skulls
+    
+    <Info>Commands in `features/command/commands/ingame/creative/`</Info>
+  </Tab>
+</Tabs>
+
+## Command Architecture
+
+### Command Structure
+
+Commands are built using the `CommandBuilder` DSL:
+
+```kotlin
+CommandBuilder
+    .begin("commandname")
+    .parameter(
+        ParameterBuilder
+            .begin<String>("paramname")
+            .required()
+            .build()
+    )
+    .handler { context ->
+        // Command execution logic
+    }
+    .build()
+```
+
+### Subcommands
+
+Commands can have nested subcommands for complex operations:
+
+```kotlin
+CommandBuilder
+    .begin("friend")
+    .hub()  // Mark as command hub
+    .subcommand(createAddSubcommand())
+    .subcommand(createRemoveSubcommand())
+    .subcommand(createListSubcommand())
+    .build()
+```
+
+<Info>
+  The `hub()` modifier indicates the command only routes to subcommands
+</Info>
+
+## Real Example: Friend Command
+
+The Friend command demonstrates a complete command with multiple subcommands:
+
+<CodeGroup>
+```kotlin Command Factory
+object CommandFriend : Command.Factory {
+    override fun createCommand(): Command {
+        return CommandBuilder
+            .begin("friend")
+            .hub()
+            .subcommand(createAddSubcommand())
+            .subcommand(createRemoveSubcommand())
+            .subcommand(createAliasSubcommand())
+            .subcommand(createListSubcommand())
+            .subcommand(createClearSubcommand())
+            .build()
+    }
+}
+```
+
+```kotlin Add Subcommand
+private fun createAddSubcommand(): Command {
+    return CommandBuilder
+        .begin("add")
+        .parameter(
+            ParameterBuilder
+                .begin<String>("name")
+                .verifiedBy(playerName())
+                .required()
+                .build()
+        )
+        .parameter(
+            ParameterBuilder
+                .begin<String>("alias")
+                .optional()
+                .build()
+        )
+        .handler { context ->
+            val name = context.parameter<String>("name")
+            val alias = context.optionalParameter<String>("alias")
+            
+            FriendManager.addFriend(name, alias)
+            chat(regular("Added friend: $name"))
+        }
+        .build()
+}
+```
+
+```kotlin List Subcommand
+private fun createListSubcommand(): Command {
+    return CommandBuilder
+        .begin("list")
+        .handler {
+            if (FriendManager.friends.isEmpty()) {
+                chat("No friends added")
+            } else {
+                FriendManager.friends.forEach { friend ->
+                    chat("${friend.name} (${friend.alias})")
+                }
+            }
+        }
+        .build()
+}
+```
+</CodeGroup>
+
+<Info>
+  Source: `features/command/commands/client/CommandFriend.kt:52-100`
+</Info>
+
+## Command Execution
+
+The `CommandManager.execute()` method handles the complete command lifecycle:
+
+<Steps>
+  <Step title="Tokenization">
+    The input string is parsed into tokens, respecting quotes and escapes:
+    
+    ```kotlin
+    .friend add "Senk Ju" -> [.friend, add, Senk Ju]
+    ```
+    
+    Reference: `CommandManager.kt:398-451`
+  </Step>
+  
+  <Step title="Command Resolution">
+    The command tree is traversed to find the matching command and subcommands:
+    
+    ```kotlin
+    private fun getSubCommand(
+        args: List<String>,
+        currentCommand: Pair<Command, Int>? = null,
+        idx: Int = 0
+    ): Pair<Command, Int>?
+    ```
+    
+    Reference: `CommandManager.kt:208-228`
+  </Step>
+  
+  <Step title="Parameter Validation">
+    Each parameter is validated and parsed according to its type:
+    
+    ```kotlin
+    when (val validationResult = parameter.verifier.verifyAndParse(argument)) {
+        is Result.Ok -> validationResult.mappedResult
+        is Result.Error -> throw CommandException(...)
+    }
+    ```
+    
+    Reference: `CommandManager.kt:368-389`
+  </Step>
+  
+  <Step title="Handler Execution">
+    The command handler is invoked with validated parameters:
+    
+    ```kotlin
+    val ctx = Command.Handler.Context(command, parsedParameters)
+    with(command.handler!!) { ctx() }
+    ```
+    
+    Reference: `CommandManager.kt:360-363`
+  </Step>
+</Steps>
+
+## Parameter Types
+
+Commands support various parameter types with built-in validation:
+
+<Tabs>
+  <Tab title="String Parameters">
+    ```kotlin
+    ParameterBuilder
+        .begin<String>("message")
+        .required()
+        .build()
+    ```
+    
+    Accepts any text input, supports quotes for spaces
+  </Tab>
+  
+  <Tab title="Integer Parameters">
+    ```kotlin
+    ParameterBuilder
+        .begin<Int>("amount")
+        .verifiedBy(IntValidator(1..64))
+        .required()
+        .build()
+    ```
+    
+    Validated numeric input with optional ranges
+  </Tab>
+  
+  <Tab title="Player Name Parameters">
+    ```kotlin
+    ParameterBuilder
+        .begin<String>("player")
+        .verifiedBy(playerName())
+        .required()
+        .build()
+    ```
+    
+    Validates against connected players, enables auto-completion
+  </Tab>
+  
+  <Tab title="Enum Parameters">
+    ```kotlin
+    ParameterBuilder
+        .begin<Mode>("mode")
+        .verifiedBy(EnumValidator(Mode::class))
+        .required()
+        .build()
+    ```
+    
+    Restricts input to defined enum values
+  </Tab>
+  
+  <Tab title="Vararg Parameters">
+    ```kotlin
+    ParameterBuilder
+        .begin<String>("args")
+        .vararg()
+        .build()
+    ```
+    
+    Accepts multiple values as an array (must be last parameter)
+  </Tab>
+</Tabs>
+
+## Auto-Completion
+
+The command system provides intelligent auto-completion:
+
+```kotlin
+fun autoComplete(origCmd: String, start: Int): CompletableFuture<Suggestions> {
+    val tokenized = tokenizeCommand(cmd)
+    val builder = SuggestionsBuilder(origCmd, currentArgStart + prefix.length)
+    
+    // Suggest matching commands
+    rootCommandMap.subMap(arg, arg + Char.MAX_VALUE)
+        .values.forEach { command ->
+            builder.suggest(command.name)
+        }
+    
+    return builder.buildFuture()
+}
+```
+
+<Info>
+  Source: `CommandManager.kt:453-514`
+</Info>
+
+<Note>
+  Auto-completion supports:
+  - Command names and aliases
+  - Subcommand suggestions
+  - Parameter value hints
+  - Player name completion
+  - Module name completion
+</Note>
+
+## Error Handling
+
+The command system provides helpful error messages with suggestions:
+
+```kotlin
+throw CommandException(
+    translation("liquidbounce.commandManager.unknownCommand", args[0]),
+    usageInfo = commandSet.sortedBy { command ->
+        levenshtein(args[0], command.name)  // Suggest similar commands
+    }.take(GlobalSettings.hintCount)
+)
+```
+
+<Tip>
+  The `hintCount` setting controls how many command suggestions are shown for typos
+</Tip>
+
+## Creating Custom Commands
+
+You can register custom commands at runtime:
+
+<CodeGroup>
+```kotlin Kotlin Command
+val myCommand = CommandBuilder
+    .begin("mycommand")
+    .alias("mc")
+    .handler {
+        chat("Hello from my command!")
+    }
+    .build()
+
+CommandManager.addCommand(myCommand)
+```
+
+```javascript Script Command
+const command = {
+    name: "greet",
+    aliases: ["hello"],
+    parameters: [
+        { name: "player", required: true }
+    ],
+    execute: (context) => {
+        const player = context.get("player");
+        client.chat(`Hello, ${player}!`);
+    }
+};
+
+client.registerCommand(command);
+```
+</CodeGroup>
+
+## Command Reference
+
+<AccordionGroup>
+  <Accordion title=".friend <add|remove|alias|list|clear>">
+    Manage your friends list
+    
+    **Subcommands:**
+    - `add <name> [alias]` - Add a friend
+    - `remove <name>` - Remove a friend
+    - `alias <name> <alias>` - Set friend alias
+    - `list` - Show all friends
+    - `clear` - Remove all friends
+    
+    **Example:** `.friend add Notch "Best Miner"`
+  </Accordion>
+  
+  <Accordion title=".toggle <module> [on|off]">
+    Enable or disable a module
+    
+    **Parameters:**
+    - `module` - Module name (auto-completes)
+    - `on|off` - Optional state (toggles if omitted)
+    
+    **Example:** `.toggle KillAura on`
+  </Accordion>
+  
+  <Accordion title=".bind <module> <key>">
+    Bind a module to a keyboard key
+    
+    **Parameters:**
+    - `module` - Module name
+    - `key` - Key name or code
+    
+    **Example:** `.bind Fly R`
+  </Accordion>
+  
+  <Accordion title=".config <load|save|list|delete>">
+    Manage configuration files
+    
+    **Subcommands:**
+    - `load <name>` - Load a config
+    - `save <name>` - Save current config
+    - `list` - Show all configs
+    - `delete <name>` - Delete a config
+    
+    **Example:** `.config save hypixel`
+  </Accordion>
+  
+  <Accordion title=".panic">
+    Emergency disable all modules
+    
+    **Example:** `.panic`
+  </Accordion>
+</AccordionGroup>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Use Descriptive Names" icon="tag">
+    Choose clear, intuitive command names that describe their function
+  </Card>
+  <Card title="Provide Aliases" icon="at">
+    Add short aliases for frequently used commands
+  </Card>
+  <Card title="Validate Input" icon="shield-check">
+    Always use parameter validators to ensure correct input
+  </Card>
+  <Card title="Handle Errors" icon="triangle-exclamation">
+    Throw CommandException with helpful messages on failures
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Modules" icon="cube" href="/concepts/modules">
+    Learn about the module system
+  </Card>
+  <Card title="Scripts" icon="code" href="/concepts/scripts">
+    Create commands via scripting
+  </Card>
+  <Card title="API Reference" icon="book" href="/api/commands">
+    Complete command API documentation
+  </Card>
+  <Card title="Examples" icon="graduation-cap" href="/guides/custom-commands">
+    Build your own commands
+  </Card>
+</CardGroup>

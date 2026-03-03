@@ -1,0 +1,608 @@
+---
+title: Script System
+description: Extend LiquidBounce with custom modules and features using JavaScript, Python, or other languages
+icon: code
+---
+
+## Overview
+
+LiquidBounce's script system allows you to extend the client with custom functionality using various programming languages. Built on **GraalVM Polyglot**, the system supports JavaScript, Python, Ruby, R, and more, enabling you to create modules, commands, and event handlers without recompiling the client.
+
+<Note>
+  Scripts are stored in the `scripts/` directory and loaded automatically on client startup
+</Note>
+
+## Script Manager
+
+The `ScriptManager` handles all script lifecycle operations including loading, enabling, disabling, and unloading scripts.
+
+```kotlin
+object ScriptManager {
+    val scripts = mutableSetOf<PolyglotScript>()
+    val root = File(ConfigSystem.rootFolder, "scripts")
+    
+    fun loadAll()
+    fun unloadAll()
+    fun reload()
+}
+```
+
+<Info>
+  Source: `script/ScriptManager.kt:40-198`
+</Info>
+
+## Supported Languages
+
+The script system uses GraalVM's polyglot engine to support multiple languages:
+
+<CodeGroup>
+```javascript JavaScript
+// main.js
+const module = {
+    name: "MyModule",
+    category: "Combat",
+    description: "My custom module",
+    
+    settings: {
+        range: value.float("Range", 4.0, 1.0, 6.0),
+        autoBlock: value.boolean("AutoBlock", true)
+    }
+};
+
+client.registerModule(module);
+
+module.on("enable", () => {
+    client.chat("Module enabled!");
+});
+
+module.on("GameTick", (event) => {
+    // Your tick logic here
+});
+```
+
+```python Python
+# main.py
+module = {
+    "name": "MyModule",
+    "category": "Combat",
+    "description": "My custom module",
+    
+    "settings": {
+        "range": value.float("Range", 4.0, 1.0, 6.0),
+        "autoBlock": value.boolean("AutoBlock", True)
+    }
+}
+
+client.register_module(module)
+
+@module.on("enable")
+def on_enable():
+    client.chat("Module enabled!")
+
+@module.on("GameTick")
+def on_tick(event):
+    # Your tick logic here
+    pass
+```
+
+```ruby Ruby
+# main.rb
+module_def = {
+  name: "MyModule",
+  category: "Combat",
+  description: "My custom module",
+  
+  settings: {
+    range: value.float("Range", 4.0, 1.0, 6.0),
+    autoBlock: value.boolean("AutoBlock", true)
+  }
+}
+
+client.register_module(module_def)
+
+module_def.on("enable") do
+  client.chat("Module enabled!")
+end
+
+module_def.on("GameTick") do |event|
+  # Your tick logic here
+end
+```
+</CodeGroup>
+
+<Info>
+  The engine automatically detects the language from file extension (`.js`, `.py`, `.rb`, etc.)
+</Info>
+
+## Script Structure
+
+Scripts can be organized in two ways:
+
+<Tabs>
+  <Tab title="Single File">
+    Place a script file directly in the `scripts/` folder:
+    
+    ```
+    scripts/
+    ├── my-script.js
+    ├── another-script.py
+    └── utils.rb
+    ```
+    
+    Each file is loaded as a separate script.
+  </Tab>
+  
+  <Tab title="Directory with Main">
+    Create a directory with a `main` file for complex scripts:
+    
+    ```
+    scripts/
+    └── my-complex-script/
+        ├── main.js      # Entry point
+        ├── helpers.js
+        ├── config.json
+        └── README.md
+    ```
+    
+    The `main.js` (or `main.py`, etc.) file is the entry point.
+  </Tab>
+</Tabs>
+
+<Info>
+  Reference: `ScriptManager.kt:74-102`
+</Info>
+
+## Script API
+
+The Script API provides access to LiquidBounce's internal systems through bindings:
+
+### Available Bindings
+
+<AccordionGroup>
+  <Accordion title="Client Context (ScriptContextProvider)">
+    Access Minecraft client instances and game state:
+    
+    ```javascript
+    const mc = client.minecraft;  // Minecraft instance
+    const player = client.player; // Local player
+    const world = client.world;   // Current world
+    const network = client.network; // Network handler
+    ```
+    
+    Source: `script/bindings/api/ScriptContextProvider.kt`
+  </Accordion>
+  
+  <Accordion title="Module System (ScriptModule)">
+    Create custom modules with settings and event handlers:
+    
+    ```javascript
+    const myModule = {
+        name: "CustomKillAura",
+        category: "Combat",
+        tag: "4.0",
+        description: "My custom KillAura implementation",
+        
+        settings: {
+            range: value.float("Range", 4.0, 1.0, 6.0),
+            targets: value.multiEnum("Targets", ["Players", "Mobs"])
+        }
+    };
+    
+    client.registerModule(myModule);
+    ```
+    
+    Source: `script/bindings/features/ScriptModule.kt:40-77`
+  </Accordion>
+  
+  <Accordion title="Command System (ScriptCommandBuilder)">
+    Register custom commands:
+    
+    ```javascript
+    const greetCommand = {
+        name: "greet",
+        aliases: ["hello", "hi"],
+        parameters: [
+            { name: "player", required: true }
+        ],
+        execute: (context) => {
+            const player = context.get("player");
+            client.chat(`Hello, ${player}!`);
+        }
+    };
+    
+    client.registerCommand(greetCommand);
+    ```
+    
+    Source: `script/bindings/features/ScriptCommandBuilder.kt`
+  </Accordion>
+  
+  <Accordion title="Utilities">
+    Helper functions for common operations:
+    
+    - **ScriptMovementUtil** - Player movement helpers
+    - **ScriptRotationUtil** - Rotation calculations
+    - **ScriptBlockUtil** - Block interaction utilities
+    - **ScriptItemUtil** - Item manipulation
+    - **ScriptNetworkUtil** - Network packet handling
+    - **ScriptInteractionUtil** - Entity interaction
+    
+    ```javascript
+    // Rotation example
+    const rotation = util.rotation.calculateRotation(
+        player.position,
+        target.position
+    );
+    util.rotation.applyRotation(rotation);
+    ```
+  </Accordion>
+  
+  <Accordion title="Async Operations (ScriptAsyncUtil)">
+    Schedule tasks on the game thread:
+    
+    ```javascript
+    // Run after 20 ticks (1 second)
+    async.schedule(() => {
+        client.chat("1 second has passed!");
+    }, 20);
+    
+    // Run on next tick
+    async.nextTick(() => {
+        // Do something
+    });
+    ```
+    
+    Source: `script/bindings/api/ScriptAsyncUtil.kt`
+  </Accordion>
+</AccordionGroup>
+
+## Creating Script Modules
+
+Here's a complete example of a script module:
+
+<CodeGroup>
+```javascript Complete Module Example
+// AutoGreet.js - Automatically greets players who join
+const module = {
+    name: "AutoGreet",
+    category: "Misc",
+    description: "Automatically greets players when they join",
+    
+    settings: {
+        message: value.text("Message", "Welcome, {player}!"),
+        delay: value.int("Delay", 1000, 0, 5000),
+        onlyFriends: value.boolean("OnlyFriends", false)
+    }
+};
+
+client.registerModule(module);
+
+let greetedPlayers = new Set();
+
+module.on("enable", () => {
+    greetedPlayers.clear();
+    client.chat("AutoGreet enabled!");
+});
+
+module.on("disable", () => {
+    greetedPlayers.clear();
+});
+
+module.on("PlayerJoin", (event) => {
+    const player = event.player;
+    const playerName = player.getName();
+    
+    // Skip if already greeted
+    if (greetedPlayers.has(playerName)) return;
+    
+    // Check friends filter
+    if (module.settings.onlyFriends.get() && !client.isFriend(playerName)) {
+        return;
+    }
+    
+    // Schedule greeting
+    async.schedule(() => {
+        const message = module.settings.message.get()
+            .replace("{player}", playerName);
+        client.sendMessage(message);
+        greetedPlayers.add(playerName);
+    }, module.settings.delay.get());
+});
+
+module.on("WorldChange", (event) => {
+    // Clear greeted players on world change
+    greetedPlayers.clear();
+});
+```
+
+```python Python Module Example
+# AutoMine.py - Automatically mines blocks
+module = {
+    "name": "AutoMine",
+    "category": "World",
+    "description": "Automatically mines blocks",
+    
+    "settings": {
+        "range": value.float("Range", 4.5, 1.0, 6.0),
+        "blocks": value.list("Blocks", ["diamond_ore", "iron_ore"]),
+        "rotate": value.boolean("Rotate", True)
+    }
+}
+
+client.register_module(module)
+
+current_target = None
+
+@module.on("enable")
+def on_enable():
+    global current_target
+    current_target = None
+    client.chat("AutoMine enabled!")
+
+@module.on("GameTick")
+def on_tick(event):
+    global current_target
+    
+    if current_target is None:
+        # Find new target
+        current_target = find_nearest_block()
+    
+    if current_target is not None:
+        # Mine the block
+        if module.settings["rotate"].get():
+            rotation = util.rotation.calculate(current_target)
+            util.rotation.apply(rotation)
+        
+        util.block.mine(current_target)
+        
+        # Check if block is broken
+        if util.block.is_air(current_target):
+            current_target = None
+
+def find_nearest_block():
+    range_val = module.settings["range"].get()
+    blocks = module.settings["blocks"].get()
+    
+    return util.block.find_nearest(
+        client.player.position,
+        range_val,
+        lambda block: block.type in blocks
+    )
+```
+</CodeGroup>
+
+## Event System
+
+Scripts can listen to game events using the event system:
+
+<Tabs>
+  <Tab title="Common Events">
+    ```javascript
+    // Game tick (20 times per second)
+    module.on("GameTick", (event) => {
+        // Runs every tick
+    });
+    
+    // Player movement
+    module.on("PlayerMove", (event) => {
+        // Access: event.from, event.to
+    });
+    
+    // World render
+    module.on("WorldRender", (event) => {
+        // Render custom overlays
+    });
+    
+    // Packet events
+    module.on("PacketSend", (event) => {
+        // Intercept outgoing packets
+        // event.cancel() to prevent sending
+    });
+    ```
+  </Tab>
+  
+  <Tab title="Combat Events">
+    ```javascript
+    // Attack entity
+    module.on("AttackEntity", (event) => {
+        client.chat(`Attacking ${event.entity.getName()}`);
+    });
+    
+    // Take damage
+    module.on("PlayerDamage", (event) => {
+        const damage = event.damage;
+        const source = event.source;
+    });
+    
+    // Critical hit
+    module.on("CriticalHit", (event) => {
+        // event.entity - the attacked entity
+    });
+    ```
+  </Tab>
+  
+  <Tab title="Module Events">
+    ```javascript
+    // Module lifecycle
+    module.on("enable", () => {
+        // Called when module is enabled
+    });
+    
+    module.on("disable", () => {
+        // Called when module is disabled
+    });
+    
+    // Other module toggles
+    module.on("ModuleToggle", (event) => {
+        client.chat(`${event.module} ${event.enabled ? "enabled" : "disabled"}`);
+    });
+    ```
+  </Tab>
+</Tabs>
+
+<Info>
+  See `event/EVENT_NAME_TO_CLASS` in source for all available events
+</Info>
+
+## Script Lifecycle
+
+Scripts follow a defined lifecycle managed by the ScriptManager:
+
+<Steps>
+  <Step title="Initialization">
+    The script engine is initialized with GraalVM polyglot support:
+    
+    ```kotlin
+    fun initializeEngine() {
+        val engine = Engine.create()
+        logger.info("Supported languages: ${engine.languages.keys.joinToString(", ")}")
+    }
+    ```
+    
+    Reference: `ScriptManager.kt:58-68`
+  </Step>
+  
+  <Step title="Loading">
+    Scripts are loaded from the scripts directory:
+    
+    ```kotlin
+    fun loadAll() {
+        val files = root.listFiles { file ->
+            Source.findLanguage(file) != null || file.isDirectory
+        }
+        
+        files.forEach { file ->
+            if (file.isDirectory) {
+                // Look for main file
+            } else {
+                loadCatched(file)
+            }
+        }
+    }
+    ```
+    
+    Reference: `ScriptManager.kt:74-102`
+  </Step>
+  
+  <Step title="Enabling">
+    Loaded scripts are enabled, registering their modules and commands:
+    
+    ```kotlin
+    fun enableAll() {
+        scripts.forEach(PolyglotScript::enable)
+        
+        if (scripts.isNotEmpty()) {
+            mc.execute(ModuleClickGui::sync)
+        }
+    }
+    ```
+    
+    Reference: `ScriptManager.kt:163-170`
+  </Step>
+  
+  <Step title="Reloading">
+    Scripts can be hot-reloaded without restarting the client:
+    
+    ```kotlin
+    fun reload() {
+        disableAll()
+        unloadAll()
+        loadAll()
+        enableAll()
+    }
+    ```
+    
+    Reference: `ScriptManager.kt:183-197`
+  </Step>
+</Steps>
+
+## Managing Scripts
+
+Use the script command to manage loaded scripts:
+
+```bash
+# Reload all scripts
+.script reload
+
+# List loaded scripts
+.script list
+
+# Load a specific script
+.script load my-script.js
+
+# Unload a script
+.script unload my-script
+```
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Use Main Files" icon="file-code">
+    Organize complex scripts in directories with a `main` entry point
+  </Card>
+  <Card title="Handle Errors" icon="bug">
+    Wrap event handlers in try-catch to prevent script crashes
+  </Card>
+  <Card title="Clean Up Resources" icon="broom">
+    Always clean up in the `disable` event handler
+  </Card>
+  <Card title="Test Thoroughly" icon="vial">
+    Test scripts in single-player before using on servers
+  </Card>
+  <Card title="Use Settings" icon="sliders">
+    Make scripts configurable with the value system
+  </Card>
+  <Card title="Document Code" icon="book">
+    Add comments and descriptions for maintainability
+  </Card>
+</CardGroup>
+
+<Warning>
+  Scripts have full access to the client internals. Only load scripts from trusted sources.
+</Warning>
+
+## Marketplace Integration
+
+Scripts can be distributed through the LiquidBounce Marketplace:
+
+```kotlin
+MarketplaceManager.getSubscribedItemsOfType(MarketplaceItemType.SCRIPT)
+    .map { item -> item.getInstallationFolder() }
+```
+
+<Info>
+  Reference: `ScriptManager.kt:78-80`
+</Info>
+
+## Debugging Scripts
+
+Enable debug options for script development:
+
+```kotlin
+val script = PolyglotScript(
+    language,
+    file,
+    debugOptions = ScriptDebugOptions(
+        enableDebugger = true,
+        debugPort = 9229
+    )
+)
+```
+
+Then connect with Chrome DevTools or your IDE's debugger.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Module System" icon="cube" href="/concepts/modules">
+    Understand the module architecture
+  </Card>
+  <Card title="Command System" icon="terminal" href="/concepts/commands">
+    Learn about command creation
+  </Card>
+  <Card title="Script Examples" icon="graduation-cap" href="/guides/scripting">
+    Explore complete script examples
+  </Card>
+  <Card title="API Reference" icon="book" href="/api/scripts">
+    Complete scripting API documentation
+  </Card>
+</CardGroup>

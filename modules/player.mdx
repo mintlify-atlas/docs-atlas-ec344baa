@@ -1,0 +1,234 @@
+---
+title: Player Modules
+description: Player automation and enhancement modules
+icon: 'user'
+---
+
+Player modules automate common tasks and enhance player capabilities, from inventory management to automated actions.
+
+## Inventory Management
+
+<AccordionGroup>
+  <Accordion title="InventoryCleaner" icon="broom">
+    Automatically organizes and cleans inventory.
+
+    **Source:** `player/invcleaner/ModuleInventoryCleaner.kt`
+
+    ### Key Features
+    - Intelligent item sorting
+    - Automatic trash disposal
+    - Hotbar organization
+    - Item prioritization system
+    - Stack merging optimization
+
+    ### Configuration Options
+    - **MaximumBlocks** - Max blocks to keep (default: 512)
+    - **MaximumArrows** - Max arrows to keep (default: 128)
+    - **MaximumThrowables** - Max throwables (default: 64)
+    - **MaximumFoodPoints** - Max food points (default: 200)
+    - **Greedy** - Keep extra items when possible
+    - **SlotItem 1-9** - Configure hotbar slot assignments
+    - **OffHandItem** - Preferred offhand item
+
+    ### Hotbar Slot Options
+    - WEAPON, BOW, PICKAXE, AXE, SHOVEL
+    - BLOCK, POTION, FOOD, SHIELD
+    - IGNORE (don't manage slot)
+    - NONE (leave empty)
+  </Accordion>
+
+  <Accordion title="ChestStealer" icon="box">
+    Automatically takes items from chests.
+
+    **Source:** `player/cheststealer/ModuleChestStealer.kt`
+
+    ### Features
+    - Smart item selection
+    - Configurable delay
+    - Auto-close chest
+  </Accordion>
+
+  <Accordion title="ChestCleaner" icon="boxes-stacked">
+    Cleans items from chests.
+
+    **Source:** `player/ModuleChestCleaner.kt`
+  </Accordion>
+
+  <Accordion title="Replenish" icon="arrows-rotate">
+    Automatically replenishes items in hotbar.
+
+    **Source:** `player/ModuleReplenish.kt`
+
+    ### Features
+    - Auto-refill consumed items
+    - Threshold-based activation
+  </Accordion>
+
+  <Accordion title="Offhand" icon="hand">
+    Manages offhand item (totems, shields, etc.).
+
+    **Source:** `player/offhand/ModuleOffhand.kt`
+
+    ### Features
+    - Auto-totem when low health
+    - Shield management
+    - Crystal/Gapple support
+  </Accordion>
+</AccordionGroup>
+
+## Automation Modules
+
+<AccordionGroup>
+  <Accordion title="AutoQueue" icon="clock">
+    Automatically rejoins queue after game.
+
+    **Source:** `player/autoqueue/ModuleAutoQueue.kt`
+
+    ### Features
+    - Configurable delay
+    - Server-specific modes
+  </Accordion>
+
+  <Accordion title="AutoShop" icon="shop">
+    Automatically purchases items.
+
+    **Source:** `player/autoshop/ModuleAutoShop.kt`
+  </Accordion>
+
+  <Accordion title="AutoBuff" icon="flask">
+    Automatically uses potions and effects.
+
+    **Source:** `player/autobuff/ModuleAutoBuff.kt`
+  </Accordion>
+
+  <Accordion title="AutoRespawn" icon="heart">
+    Automatically respawns after death.
+
+    **Source:** `player/ModuleAutoRespawn.kt`
+  </Accordion>
+
+  <Accordion title="AutoFish" icon="fish">
+    Automatically fishes.
+
+    **Source:** `player/ModuleAutoFish.kt`
+
+    ### Features
+    - Automatic casting
+    - Catch detection
+    - Re-casting
+  </Accordion>
+
+  <Accordion title="AutoWalk" icon="forward">
+    Automatically walks forward.
+
+    **Source:** `player/ModuleAutoWalk.kt`
+  </Accordion>
+
+  <Accordion title="AutoBreak" icon="hammer">
+    Automatically breaks blocks.
+
+    **Source:** `player/ModuleAutoBreak.kt`
+  </Accordion>
+
+  <Accordion title="SmartEat" icon="utensils">
+    Automatically eats food when needed.
+
+    **Source:** `player/ModuleSmartEat.kt`
+
+    ### Features
+    - Hunger threshold
+    - Food priority
+    - Auto-select best food
+  </Accordion>
+</AccordionGroup>
+
+## Safety Modules
+
+<AccordionGroup>
+  <Accordion title="NoFall" icon="parachute-box">
+    Prevents fall damage.
+
+    **Source:** `player/nofall/ModuleNoFall.kt`
+
+    ### Features
+    - Multiple anti-fall modes
+    - Packet-based prevention
+    - Server-specific bypasses
+  </Accordion>
+
+  <Accordion title="AntiVoid" icon="life-ring">
+    Prevents falling into void.
+
+    **Source:** `player/antivoid/ModuleAntiVoid.kt`
+
+    ### Features
+    - Void detection
+    - Auto-teleport up
+    - Blink mode
+  </Accordion>
+
+  <Accordion title="AntiExploit" icon="shield-halved">
+    Protects against exploits.
+
+    **Source:** `player/ModuleAntiExploit.kt`
+  </Accordion>
+</AccordionGroup>
+
+## Interaction Modules
+
+<AccordionGroup>
+  <Accordion title="Reach" icon="arrows-left-right-to-line">
+    Extends interaction reach.
+
+    **Source:** `player/ModuleReach.kt`
+
+    ### Features
+    - Configurable reach distance
+    - Block and entity reach
+  </Accordion>
+
+  <Accordion title="FastUse" icon="bolt">
+    Use items faster.
+
+    **Source:** `player/ModuleFastUse.kt`
+
+    ### Features
+    - Configurable use speed
+    - Item-specific settings
+  </Accordion>
+
+  <Accordion title="FastExp" icon="bottle">
+    Throw XP bottles faster.
+
+    **Source:** `player/ModuleFastExp.kt`
+  </Accordion>
+
+  <Accordion title="NoBlockInteract" icon="cube">
+    Prevents block interaction.
+
+    **Source:** `player/ModuleNoBlockInteract.kt`
+  </Accordion>
+
+  <Accordion title="NoEntityInteract" icon="ban">
+    Prevents entity interaction.
+
+    **Source:** `player/ModuleNoEntityInteract.kt`
+  </Accordion>
+</AccordionGroup>
+
+## Utility Modules
+
+- **AntiAFK** - Prevents AFK kick
+- **Blink** - Delays packets for teleportation
+- **Eagle** - Auto-sneak at edges (bridging)
+- **PotionSpoof** - Spoofs potion effects
+- **NoRotateSet** - Prevents rotation packets
+- **NoSlotSet** - Prevents slot change packets
+- **AutoWindCharge** - Auto-use wind charges
+
+## Module Directory
+
+All player modules are located in:
+```
+src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/
+```

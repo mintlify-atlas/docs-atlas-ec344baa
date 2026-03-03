@@ -1,0 +1,240 @@
+---
+title: Command Class
+description: Reference for the Command class and its API
+---
+
+The `Command` class represents a command in LiquidBounce's command system. Commands can have subcommands, parameters, aliases, and custom handlers.
+
+## Class Signature
+
+```kotlin
+class Command(
+    val name: String,
+    val aliases: List<String>,
+    val parameters: List<Parameter<*>>,
+    val subcommands: List<Command>,
+    val executable: Boolean,
+    val handler: Handler?,
+    val requiresIngame: Boolean,
+)
+```
+
+## Properties
+
+<ParamField path="name" type="String" required>
+  The primary name of the command
+</ParamField>
+
+<ParamField path="aliases" type="List<String>">
+  Alternative names that can be used to invoke the command
+</ParamField>
+
+<ParamField path="parameters" type="List<Parameter<*>>">
+  List of parameters the command accepts. See [Parameter API](/api/commands/command-class) for details.
+</ParamField>
+
+<ParamField path="subcommands" type="List<Command>">
+  Nested commands that can be executed as part of this command
+</ParamField>
+
+<ParamField path="executable" type="Boolean" required>
+  Whether the command can be executed directly or is just a hub for subcommands
+</ParamField>
+
+<ParamField path="handler" type="Handler?">
+  The function that executes when the command is invoked
+</ParamField>
+
+<ParamField path="requiresIngame" type="Boolean" default="false">
+  Whether the command requires the player to be in-game
+</ParamField>
+
+<ParamField path="parentCommand" type="Command?">
+  Reference to the parent command if this is a subcommand
+</ParamField>
+
+## Methods
+
+### usage()
+
+Returns the formatted usage information for the command.
+
+```kotlin
+fun usage(): List<Component>
+```
+
+<ResponseField name="return" type="List<Component>">
+  A list of formatted usage components showing how to use the command and its subcommands
+</ResponseField>
+
+**Example output:**
+```
+command_name subcommand_name <required_arg> [[<optional_vararg>]...
+```
+
+### nameAsText()
+
+Returns the command name as a formatted text component with hover description.
+
+```kotlin
+fun nameAsText(): Component
+```
+
+<ResponseField name="return" type="Component">
+  Text component with the command name and hover tooltip showing description
+</ResponseField>
+
+### result()
+
+Creates a translated result message for the command.
+
+```kotlin
+fun result(key: String, vararg args: Any): MutableComponent
+```
+
+<ParamField path="key" type="String" required>
+  Translation key suffix (will be prefixed with command's translation base)
+</ParamField>
+
+<ParamField path="args" type="Array<Any>">
+  Arguments to pass to the translation
+</ParamField>
+
+<ResponseField name="return" type="MutableComponent">
+  Translated and formatted text component
+</ResponseField>
+
+### printStyledText()
+
+Sends a styled command result with copyable content.
+
+```kotlin
+fun printStyledText(
+    key: String,
+    data: String? = null,
+    formatting: (MutableComponent) -> MutableComponent = ::regular,
+    hover: HoverEvent? = HoverEvent.ShowText(translation("liquidbounce.tooltip.clickToCopy")),
+    click: ClickEvent? = data?.let(ClickEvent::CopyToClipboard)
+)
+```
+
+<ParamField path="key" type="String" required>
+  Translation key for the result message
+</ParamField>
+
+<ParamField path="data" type="String?">
+  Optional data to display and copy
+</ParamField>
+
+<ParamField path="formatting" type="Function">
+  Function to apply formatting to the text (default: regular)
+</ParamField>
+
+<ParamField path="hover" type="HoverEvent?">
+  Custom hover event (defaults to "Click to copy" tooltip)
+</ParamField>
+
+<ParamField path="click" type="ClickEvent?">
+  Custom click action (defaults to copy to clipboard)
+</ParamField>
+
+### autoComplete()
+
+Provides autocompletion suggestions for the command.
+
+```kotlin
+fun autoComplete(
+    builder: SuggestionsBuilder,
+    tokenizationResult: Pair<List<String>, List<Int>>,
+    commandIdx: Int,
+    isNewParameter: Boolean
+)
+```
+
+<ParamField path="builder" type="SuggestionsBuilder" required>
+  The builder to add suggestions to
+</ParamField>
+
+<ParamField path="tokenizationResult" type="Pair<List<String>, List<Int>>" required>
+  Tokenized command input and token positions
+</ParamField>
+
+<ParamField path="commandIdx" type="Int" required>
+  Current position in the command hierarchy
+</ParamField>
+
+<ParamField path="isNewParameter" type="Boolean" required>
+  Whether we're starting a new parameter
+</ParamField>
+
+## Handler Interface
+
+The command handler interface that processes command execution.
+
+```kotlin
+fun interface Handler {
+    operator fun Context.invoke()
+
+    class Context(
+        @JvmField val command: Command,
+        @JvmField val args: Array<out Any>
+    )
+}
+```
+
+<ParamField path="Context.command" type="Command">
+  The command being executed
+</ParamField>
+
+<ParamField path="Context.args" type="Array<out Any>">
+  Parsed arguments passed to the command
+</ParamField>
+
+## Factory Interface
+
+Provides a command to the CommandManager.
+
+```kotlin
+fun interface Factory {
+    fun createCommand(): Command
+}
+```
+
+## Usage Example
+
+From the source code, here's how commands are structured:
+
+```kotlin:features/command/CommandManager.kt
+val commands = arrayOf(
+    CommandClient,
+    CommandFriend,
+    CommandToggle,
+    CommandBind,
+    // ... more commands
+)
+
+commands.forEach {
+    addCommand(it.createCommand())
+}
+```
+
+## Translation Keys
+
+Each command uses a translation base key:
+
+```
+liquidbounce.command.{command_name}.description
+liquidbounce.command.{command_name}.result.{result_key}
+liquidbounce.command.{command_name}.parameter.{param_name}.description
+```
+
+For subcommands:
+```
+liquidbounce.command.{parent}.subcommand.{child}.description
+```
+
+## See Also
+
+- [CommandManager](/api/commands/command-manager) - Managing and executing commands
+- [Parameter Class](/api/commands/command-class) - Command parameter reference
+- [Building Commands](/scripting/custom-commands) - Guide to creating custom commands

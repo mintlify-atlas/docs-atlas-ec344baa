@@ -1,80 +1,311 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick start
+description: Get up and running with LiquidBounce in minutes - from launching the client to using your first modules
 ---
 
-## Get started in three steps
+## Launch the client
 
-Get your documentation site running locally and make your first customization.
+After completing the [installation](/installation), you're ready to launch LiquidBounce.
 
-### Step 1: Set up your local environment
+<Steps>
+  <Step title="Build and run">
+    From your LiquidBounce directory, run:
+
+    ```bash
+    ./gradlew runClient
+    ```
+
+    This will compile the project and launch Minecraft with LiquidBounce injected. The first launch may take a few minutes as Gradle downloads dependencies and builds the theme.
+
+    <Warning>
+    On Windows, use `gradlew.bat` instead:
+    ```bash
+    gradlew.bat runClient
+    ```
+    </Warning>
+  </Step>
+
+  <Step title="Wait for Minecraft to load">
+    The Minecraft client will start with LiquidBounce integrated. You should see the LiquidBounce logo during the loading screen.
+
+    <Note>
+    If this is your first time running the client, additional setup like downloading game assets may take extra time.
+    </Note>
+  </Step>
+
+  <Step title="Join a world or server">
+    Create a new world or join a multiplayer server to start using LiquidBounce modules. Most modules require you to be in-game to function.
+  </Step>
+</Steps>
+
+## Access the ClickGUI
+
+The ClickGUI is your primary interface for managing modules and their settings.
+
+<Steps>
+  <Step title="Open the ClickGUI">
+    Press the **Right Shift** key (default keybind) to open the ClickGUI interface.
+
+    You can customize this keybind in the ClickGUI module settings located at:
+    ```
+    src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleClickGui.kt
+    ```
+  </Step>
+
+  <Step title="Navigate the interface">
+    The ClickGUI displays all modules organized by category:
+
+    - **Combat**: KillAura, Velocity, Criticals, AutoWeapon
+    - **Movement**: Speed, Flight, Spider, Step
+    - **Player**: NoFall, Blink, AutoRespawn, InventoryCleaner
+    - **World**: Scaffold, FastBreak, Timer, AutoTool, Nuker
+    - **Render**: ESP, Nametags, Tracers, FullBright, ClickGUI
+    - **Misc**: Various utility modules
+    - **Exploit**: Advanced server-side exploits
+    - **Fun**: Experimental and entertainment features
+
+    Click on a category to expand it and view available modules.
+  </Step>
+
+  <Step title="Configure settings">
+    The ClickGUI includes several configuration options:
+
+    - **Scale**: Adjust the UI scale (0.5x to 2x)
+    - **SearchBarAutoFocus**: Automatically focus the search bar when opening
+    - **Snapping**: Enable grid snapping for organized module placement
+    - **Cache**: Use standalone screen caching for better performance
+
+    These settings are defined in `ModuleClickGui.kt:57-99`.
+  </Step>
+</Steps>
+
+## Enable your first module
+
+Let's enable Scaffold, one of the most popular modules for building and bridging.
+
+<Steps>
+  <Step title="Find the Scaffold module">
+    In the ClickGUI, navigate to the **World** category and locate the **Scaffold** module.
+
+    Alternatively, use the search bar to quickly find it by typing "scaffold".
+  </Step>
+
+  <Step title="Enable the module">
+    Click on the module to toggle it on. You should see a visual indicator that the module is now active.
+
+    <Note>
+    The Scaffold module is located at `src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/scaffold/ModuleScaffold.kt`.
+    </Note>
+  </Step>
+
+  <Step title="Configure module settings">
+    Click the settings icon next to the module name to access its configuration:
+
+    - **Technique**: Choose bridging technique (Normal, GodBridge, Breezily, Expand)
+    - **Tower**: Configure tower mode (Motion, Hypixel, Karhu, Vulcan, None)
+    - **Rotations**: Adjust rotation settings for bypassing anti-cheat
+    - **AutoBlock**: Automatically select blocks from inventory
+    - **Sprint Control**: Manage sprinting behavior while scaffolding
+
+    These options are defined throughout the Scaffold module and its features.
+  </Step>
+
+  <Step title="Test the module">
+    Hold the sneak key (default: Shift) and walk backwards off an edge. Scaffold will automatically place blocks beneath you.
+
+    Try different techniques to find what works best for your playstyle:
+    - **Normal**: Standard scaffolding with customizable features
+    - **GodBridge**: Fast diagonal bridging technique
+    - **Breezily**: Smooth bridging with speed optimization
+    - **Expand**: Multi-directional block placement
+  </Step>
+</Steps>
+
+## Popular modules to try
+
+Here are some essential modules to get you started:
+
+<CardGroup cols={2}>
+  <Card title="KillAura" icon="sword">
+    Automatically attacks enemies within range
+    
+    **Location**: `src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/killaura/ModuleKillAura.kt`
+    
+    **Category**: Combat
+    
+    **Key settings**: Range, CPS, Rotations, AutoBlock
+  </Card>
+
+  <Card title="FullBright" icon="sun">
+    Increases brightness for better visibility in dark areas
+    
+    **Location**: `src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleFullBright.kt`
+    
+    **Category**: Render
+    
+    **Key settings**: Brightness level, Mode
+  </Card>
+
+  <Card title="Sprint" icon="person-running">
+    Automatically sprints while moving forward
+    
+    **Category**: Movement
+    
+    **Key settings**: Multi-directional, Food check
+  </Card>
+
+  <Card title="NoFall" icon="parachute">
+    Prevents fall damage using various techniques
+    
+    **Location**: `src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/nofall/ModuleNoFall.kt`
+    
+    **Category**: Player
+    
+    **Key settings**: Mode (Packet, Blink, NoGround, MLG)
+  </Card>
+</CardGroup>
+
+## Understanding module categories
+
+LiquidBounce organizes modules into 8 categories defined in `src/main/kotlin/net/ccbluex/liquidbounce/features/module/ModuleCategories.kt:23-68`:
+
+```kotlin
+object ModuleCategories {
+    val COMBAT = register(ModuleCategory("Combat"))
+    val PLAYER = register(ModuleCategory("Player"))
+    val MOVEMENT = register(ModuleCategory("Movement"))
+    val RENDER = register(ModuleCategory("Render"))
+    val WORLD = register(ModuleCategory("World"))
+    val MISC = register(ModuleCategory("Misc"))
+    val EXPLOIT = register(ModuleCategory("Exploit"))
+    val FUN = register(ModuleCategory("Fun"))
+}
+```
+
+Each module inherits from `ClientModule` and specifies its category:
+
+```kotlin
+// Example: ClickGUI module
+object ModuleClickGui :
+    ClientModule("ClickGUI", ModuleCategories.RENDER, bind = GLFW.GLFW_KEY_RIGHT_SHIFT, disableActivation = true)
+```
+
+## Keybinds
+
+Modules can be bound to keys for quick toggling:
 
 <AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
+  <Accordion title="Set a keybind">
+    1. Open the ClickGUI (Right Shift)
+    2. Navigate to the module you want to bind
+    3. Click the keybind button
+    4. Press the key you want to assign
+    5. The module will now toggle when you press that key
   </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+
+  <Accordion title="Default keybinds">
+    Some modules come with default keybinds:
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
+    - **ClickGUI**: Right Shift (`GLFW.GLFW_KEY_RIGHT_SHIFT`)
+    
+    You can view default bindings in each module's source code:
+    ```kotlin
+    ClientModule("ClickGUI", ModuleCategories.RENDER, bind = GLFW.GLFW_KEY_RIGHT_SHIFT)
+    ```
+  </Accordion>
+
+  <Accordion title="Remove a keybind">
+    1. Open the ClickGUI
+    2. Navigate to the module
+    3. Click the keybind button
+    4. Press Escape or Delete to remove the binding
   </Accordion>
 </AccordionGroup>
 
-### Step 2: Deploy your changes
+## Configuration basics
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+LiquidBounce modules use a sophisticated configuration system:
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+### Value types
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+Modules support various configuration value types:
 
-### Step 3: Go live
+```kotlin
+// Boolean toggle
+val enabled by boolean("Enabled", true)
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+// Numeric value with range
+val range by float("Range", 4.2f, 3f..8f)
+
+// Integer with steps
+val delay by int("Delay", 100, 0..1000, "ms")
+
+// Choice from enum
+val mode by enumChoice("Mode", TechniqueMode.NORMAL)
+
+// Multiple selections
+val requires by multiEnumChoice<Requirements>("Requires")
+```
+
+### Example: Scaffold configuration
+
+The Scaffold module demonstrates advanced configuration:
+
+```kotlin
+// Technique selection
+val technique = tree(
+    ScaffoldNormalTechnique,
+    ScaffoldGodBridgeTechnique,
+    ScaffoldBreezilyTechnique,
+    ScaffoldExpandTechnique
+)
+
+// Rotation settings
+object ScaffoldRotationValueGroup : ToggleableValueGroup(this, "Rotations", true) {
+    val rotationTiming by enumChoice("Timing", ON_TICK)
+    val considerInventory by boolean("ConsiderInventory", false)
+}
+```
+
+## Tips for beginners
+
+<CardGroup cols={2}>
+  <Card title="Start simple" icon="seedling">
+    Begin with basic modules like FullBright and Sprint before trying complex combat or movement modules.
+  </Card>
+
+  <Card title="Test in singleplayer" icon="person">
+    Try modules in a singleplayer world first to understand how they work without risking server bans.
+  </Card>
+
+  <Card title="Read module descriptions" icon="book">
+    Hover over modules in the ClickGUI to see descriptions and usage tips.
+  </Card>
+
+  <Card title="Join the community" icon="users">
+    Join the Discord server for support, configuration help, and module recommendations.
+  </Card>
+</CardGroup>
+
+<Warning>
+Using LiquidBounce on multiplayer servers may violate their terms of service. Use at your own risk and always respect server rules.
+</Warning>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
+Now that you know the basics, explore more advanced features:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Module documentation" icon="book" href="/modules">
+    Learn about all available modules and their configurations
+  </Card>
+  <Card title="Scripting API" icon="code" href="/scripting">
+    Create custom modules and extend LiquidBounce with scripts
+  </Card>
+  <Card title="Contributing" icon="code-pull-request" href="/contributing">
+    Learn how to contribute to the LiquidBounce project
+  </Card>
+  <Card title="Advanced configuration" icon="sliders" href="/configuration">
+    Deep dive into module configuration and customization
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

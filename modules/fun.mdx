@@ -1,0 +1,204 @@
+---
+title: Fun Modules
+description: Fun and cosmetic modules
+icon: 'smile'
+---
+
+Fun modules add cosmetic effects and silly features for entertainment. These modules don't provide competitive advantages but can make your gameplay more enjoyable.
+
+## Cosmetic Modules
+
+<AccordionGroup>
+  <Accordion title="DankBobbing" icon="wave-square">
+    Exaggerated view bobbing.
+
+    **Source:** `fun/ModuleDankBobbing.kt`
+
+    ### Features
+    - Adjustable bobbing intensity
+    - Customizable patterns
+    - Smooth transitions
+  </Accordion>
+
+  <Accordion title="Derp" icon="face-dizzy">
+    Makes your head spin randomly.
+
+    **Source:** `fun/ModuleDerp.kt`
+
+    ### Features
+    - Random head movements
+    - Configurable speed
+    - Server-side visibility
+  </Accordion>
+
+  <Accordion title="HandDerp" icon="hand">
+    Makes your hand move randomly.
+
+    **Source:** `fun/ModuleHandDerp.kt`
+
+    ### Features
+    - Random hand animations
+    - First-person effects
+    - Customizable intensity
+  </Accordion>
+
+  <Accordion title="SkinDerp" icon="user">
+    Rapidly changes skin layers.
+
+    **Source:** `fun/ModuleSkinDerp.kt`
+
+    ### Features
+    - Toggle skin layers
+    - Random pattern
+    - Strobe effect
+  </Accordion>
+</AccordionGroup>
+
+## Movement Effects
+
+<AccordionGroup>
+  <Accordion title="Twerk" icon="square">
+    Makes your character twerk.
+
+    **Source:** `fun/ModuleTwerk.kt`
+
+    ### Features
+    - Rapid sneaking animation
+    - Configurable speed
+    - Farming effect (bone meal)
+  </Accordion>
+
+  <Accordion title="Vomit" icon="droplet">
+    Throws items like vomiting.
+
+    **Source:** `fun/ModuleVomit.kt`
+
+    ### Features
+    - Rapidly drop items
+    - Random item selection
+    - Visual effect
+  </Accordion>
+</AccordionGroup>
+
+## Entertainment
+
+<AccordionGroup>
+  <Accordion title="Notebot" icon="music">
+    Plays music with note blocks.
+
+    **Source:** `fun/notebot/ModuleNotebot.kt`
+
+    ### Features
+    - Load MIDI files
+    - Automatic note block placement
+    - Tune playing
+    - Multi-track support
+
+    ### Supported Formats
+    - MIDI files (.mid)
+    - Note block studio files
+
+    ### Usage
+    1. Load a song file
+    2. Module will place note blocks
+    3. Plays the tune automatically
+
+    ### Configuration
+    - **Speed** - Playback speed
+    - **AutoBuild** - Auto-place note blocks
+    - **Loop** - Repeat song
+  </Accordion>
+</AccordionGroup>
+
+## Fun Module Combinations
+
+For maximum entertainment, try combining these modules:
+
+<CodeGroup>
+```text Derp Party
+Derp + HandDerp + SkinDerp
+Spin everywhere while your skin flashes!
+```
+
+```text Twerk Farm
+Twerk + AutoFarm
+Twerk while farming for style points
+```
+
+```text Concert Mode
+Notebot + Derp
+Play music while dancing
+```
+</CodeGroup>
+
+## Module Showcase
+
+### Notebot Example
+
+The Notebot module can play complex musical pieces:
+
+```kotlin
+// Located at: fun/notebot/ModuleNotebot.kt
+object ModuleNotebot : ClientModule("Notebot", ModuleCategories.FUN) {
+    // Loads and plays MIDI files
+    // Places note blocks automatically
+    // Handles multi-track songs
+}
+```
+
+### Visual Effects
+
+These modules create visual effects that other players can see:
+
+- **Derp** - Others see your head spinning
+- **SkinDerp** - Others see your skin layers changing
+- **Twerk** - Others see you sneaking rapidly
+- **Vomit** - Others see items being thrown
+
+### Client-Side Effects
+
+These only affect your view:
+
+- **DankBobbing** - Only you see the exaggerated bobbing
+- **HandDerp** - Only you see the hand movements
+
+## Usage Tips
+
+<Tip>
+  Fun modules are great for:
+  - Screenshots and videos
+  - Entertaining friends
+  - Server events and parties
+  - Testing module system
+</Tip>
+
+<Warning>
+  Some servers may have rules against "disruptive" behavior. Use these modules responsibly:
+  - Don't spam in crowded areas
+  - Respect server rules
+  - Turn off if asked by staff
+</Warning>
+
+## Module Directory
+
+All fun modules are located in:
+```
+src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/fun/
+```
+
+## Creating Custom Fun Modules
+
+Fun modules are great for learning module development:
+
+```kotlin
+object ModuleCustomFun : ClientModule("CustomFun", ModuleCategories.FUN) {
+    val intensity by float("Intensity", 1f, 0.1f..5f)
+    
+    @Suppress("unused")
+    private val tickHandler = tickHandler {
+        // Your fun effect here!
+    }
+}
+```
+
+See the [Module Development](/modules/overview) guide for more information.

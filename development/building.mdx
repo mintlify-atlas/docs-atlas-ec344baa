@@ -1,0 +1,269 @@
+---
+title: Building from Source
+description: Learn how to build LiquidBounce from source code
+---
+
+This guide walks you through the process of building LiquidBounce from source code.
+
+## Prerequisites
+
+Before you begin, ensure you have the following installed:
+
+### Required Software
+
+- **Java Development Kit (JDK) 21**
+  - LiquidBounce requires JDK 21 or higher
+  - Download from [Adoptium](https://adoptium.net/) or [Oracle](https://www.oracle.com/java/technologies/downloads/)
+
+- **Gradle**
+  - The project uses Gradle for build automation
+  - Check installation guide at [gradle.org/install](https://gradle.org/install/)
+  - Alternatively, use the included Gradle wrapper (`./gradlew`)
+
+- **Node.js**
+  - Required for building the theme system
+  - Download from [nodejs.org](https://nodejs.org)
+  - Latest LTS or stable release recommended
+
+- **Git**
+  - For cloning the repository with submodules
+  - Download from [git-scm.com](https://git-scm.com/)
+
+## Cloning the Repository
+
+Clone the repository with all submodules:
+
+```bash
+git clone --recurse-submodules https://github.com/CCBlueX/LiquidBounce
+```
+
+<Note>
+The `--recurse-submodules` flag is important as LiquidBounce uses git submodules for certain components.
+</Note>
+
+Navigate to the project directory:
+
+```bash
+cd LiquidBounce
+```
+
+## Setting Up the Workspace
+
+### Generate Sources (Optional)
+
+For a better development experience, generate decompiled Minecraft sources:
+
+```bash
+./gradlew genSources
+```
+
+This task decompiles Minecraft code and makes it available for reference in your IDE. While optional, it's highly recommended for development.
+
+### Open in IDE
+
+Open the project folder as a Gradle project in your preferred IDE:
+
+- **IntelliJ IDEA**: File → Open → Select the LiquidBounce folder
+- **Eclipse**: File → Import → Gradle → Existing Gradle Project
+- **VS Code**: Open folder and install Gradle extensions
+
+<Tip>
+IntelliJ IDEA is the recommended IDE for LiquidBounce development. The project includes `.idea` configuration for automatic setup.
+</Tip>
+
+## Building the Project
+
+### Standard Build
+
+Build the mod JAR file:
+
+```bash
+./gradlew build
+```
+
+The built JAR file will be located in `build/libs/`.
+
+### Build Tasks
+
+LiquidBounce uses several Gradle tasks for building:
+
+| Task | Description |
+|------|-------------|
+| `./gradlew build` | Complete build including tests and theme |
+| `./gradlew jar` | Build the mod JAR only |
+| `./gradlew sourcesJar` | Generate sources JAR |
+| `./gradlew assemble` | Assemble all outputs without running tests |
+
+### Theme Building
+
+The theme is built automatically as part of the build process:
+
+```bash
+# Install theme dependencies
+./gradlew npmInstallTheme
+
+# Build the theme
+./gradlew buildTheme
+
+# Bundle theme into resources
+./gradlew bundleTheme
+```
+
+These tasks run automatically during `processResources` but can be executed individually if needed.
+
+## Running the Client
+
+### Development Run
+
+Run the client directly from Gradle:
+
+```bash
+./gradlew runClient
+```
+
+This launches Minecraft with LiquidBounce installed in a development environment.
+
+### Debug Mode
+
+For debugging in your IDE:
+
+1. Open Run Configurations
+2. Add a new Gradle configuration
+3. Set task to `runClient`
+4. Enable debug mode
+
+## Build Configuration
+
+### Project Properties
+
+The build is configured via `gradle.properties`:
+
+```properties
+mod_version=0.36.1
+maven_group=net.ccbluex
+archives_base_name=liquidbounce
+```
+
+### Version Information
+
+Version dependencies are managed in `gradle/libs.versions.toml`:
+
+- **Minecraft**: 1.21.11
+- **Fabric Loader**: 0.18.4+
+- **Fabric API**: 0.140.0+
+- **Kotlin**: 2.3.10
+- **JDK**: 21
+
+## Gradle Performance
+
+The project is optimized for faster builds:
+
+```properties
+org.gradle.daemon=true
+org.gradle.parallel=true
+org.gradle.caching=true
+org.gradle.configureondemand=true
+org.gradle.jvmargs=-Xms1024m -Xmx4096m -XX:+UseZGC -XX:+ZGenerational
+```
+
+<Tip>
+The build uses ZGC (Z Garbage Collector) from JDK 21 for better performance. Ensure you're using JDK 21 or higher.
+</Tip>
+
+## Common Build Tasks
+
+### Clean Build
+
+Remove all build artifacts:
+
+```bash
+./gradlew clean
+```
+
+### Rebuild Everything
+
+Clean and build from scratch:
+
+```bash
+./gradlew clean build
+```
+
+### Run Tests
+
+Execute all tests:
+
+```bash
+./gradlew test
+```
+
+### Code Quality Checks
+
+Run Detekt for Kotlin code analysis:
+
+```bash
+./gradlew detekt
+```
+
+### Verify Translations
+
+Check i18n JSON key consistency:
+
+```bash
+./gradlew verifyI18nJsonKeys
+```
+
+## Troubleshooting
+
+### Build Fails Due to Memory
+
+Increase Gradle memory in `gradle.properties`:
+
+```properties
+org.gradle.jvmargs=-Xms2048m -Xmx6144m
+```
+
+### Theme Build Issues
+
+Ensure Node.js is installed and accessible:
+
+```bash
+node --version
+npm --version
+```
+
+Manually install theme dependencies:
+
+```bash
+cd src-theme
+npm install
+npm run build
+cd ..
+```
+
+### Gradle Wrapper Issues
+
+If `./gradlew` fails, ensure it's executable:
+
+```bash
+chmod +x gradlew
+```
+
+Or use the system Gradle:
+
+```bash
+gradle build
+```
+
+### Submodules Not Loaded
+
+If you forgot `--recurse-submodules` when cloning:
+
+```bash
+git submodule update --init --recursive
+```
+
+## Next Steps
+
+- Learn about [Contributing Guidelines](/development/contributing)
+- Explore the [Project Architecture](/development/architecture)
+- Read [Debugging Tips](/development/debugging)

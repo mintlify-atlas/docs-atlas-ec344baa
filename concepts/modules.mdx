@@ -1,0 +1,347 @@
+---
+title: Module System
+description: Understanding LiquidBounce's module system architecture, categories, and lifecycle
+icon: cube
+---
+
+## Overview
+
+Modules (also called "hacks") are the core building blocks of LiquidBounce. Each module represents a specific feature or functionality that can be toggled on and off, configured with custom settings, and bound to keyboard keys for quick access.
+
+<Note>
+  All modules extend the `ClientModule` class defined in `features/module/ClientModule.kt:53`
+</Note>
+
+## Module Categories
+
+LiquidBounce organizes modules into 8 distinct categories, each serving a specific purpose in gameplay enhancement.
+
+<Tabs>
+  <Tab title="Combat">
+    **Combat** - Modules focused on player-versus-player combat scenarios
+    
+    Examples:
+    - **KillAura** - Automatically attacks nearby enemies
+    - **Velocity** - Modifies knockback behavior
+    - **Criticals** - Forces critical hits on attacks
+    
+    <Info>Defined in `features/module/ModuleCategories.kt:28`</Info>
+  </Tab>
+  
+  <Tab title="Player">
+    **Player** - Modules that modify player-specific behaviors and abilities
+    
+    Examples:
+    - **NoFall** - Prevents fall damage
+    - **AutoArmor** - Automatically equips the best armor
+    - **Regen** - Enhances health regeneration
+    
+    <Info>Defined in `features/module/ModuleCategories.kt:31`</Info>
+  </Tab>
+  
+  <Tab title="Movement">
+    **Movement** - Modules that enhance player movement capabilities
+    
+    Examples:
+    - **Fly** - Allows the player to fly
+    - **Speed** - Increases movement speed
+    - **Sprint** - Automatically sprints
+    
+    <Info>Defined in `features/module/ModuleCategories.kt:34`</Info>
+  </Tab>
+  
+  <Tab title="Render">
+    **Render** - Visual enhancements and ESP (Extra Sensory Perception) features
+    
+    Examples:
+    - **ESP** - Highlights entities through walls
+    - **Nametags** - Enhanced player name displays
+    - **Trajectories** - Shows projectile paths
+    
+    <Info>Defined in `features/module/ModuleCategories.kt:37`</Info>
+  </Tab>
+  
+  <Tab title="World">
+    **World** - Modules that interact with the game world and blocks
+    
+    Examples:
+    - **Scaffold** - Automatically places blocks beneath the player
+    - **FastBreak** - Increases block breaking speed
+    - **Nuker** - Automatically breaks nearby blocks
+    
+    <Info>Defined in `features/module/ModuleCategories.kt:40`</Info>
+  </Tab>
+  
+  <Tab title="Misc">
+    **Misc** - Miscellaneous utilities that don't fit other categories
+    
+    Examples:
+    - **AutoFish** - Automatically catches fish
+    - **Timer** - Modifies game tick speed
+    - **AntiBot** - Detects and ignores server-side bots
+    
+    <Info>Defined in `features/module/ModuleCategories.kt:43`</Info>
+  </Tab>
+  
+  <Tab title="Exploit">
+    **Exploit** - Modules that exploit server vulnerabilities
+    
+    Examples:
+    - **Phase** - Allows walking through walls
+    - **Teleport** - Instant position changes
+    - **Disabler** - Disables server-side anticheats
+    
+    <Info>Defined in `features/module/ModuleCategories.kt:46`</Info>
+  </Tab>
+  
+  <Tab title="Fun">
+    **Fun** - Entertainment and cosmetic features
+    
+    Examples:
+    - **Derp** - Random head rotations
+    - **Animations** - Custom animation effects
+    - **TrollPotion** - Visual potion effects
+    
+    <Info>Defined in `features/module/ModuleCategories.kt:49`</Info>
+  </Tab>
+</Tabs>
+
+## Module Structure
+
+Every module in LiquidBounce follows a consistent structure that enables configuration, event handling, and lifecycle management.
+
+### Core Properties
+
+```kotlin
+open class ClientModule(
+    name: String,                    // Module display name
+    category: ModuleCategory,        // One of the 8 categories
+    bind: Int = UNKNOWN,            // Default keybind
+    bindAction: BindAction = TOGGLE, // Bind behavior (TOGGLE, HOLD)
+    state: Boolean = false,          // Default enabled state
+    notActivatable: Boolean = false, // Can't be toggled
+    disableActivation: Boolean = false,
+    disableOnQuit: Boolean = false,  // Auto-disable when leaving world
+    aliases: List<String> = emptyList(),
+    hide: Boolean = false            // Hide from module list
+)
+```
+
+<Info>
+  Reference: `features/module/ClientModule.kt:53-64`
+</Info>
+
+### Module Lifecycle
+
+<Steps>
+  <Step title="Registration">
+    When a module is first loaded, the `onRegistration()` method is called. This is where you should initialize any resources the module needs.
+    
+    ```kotlin
+    override fun onRegistration() {
+        // Initialize module resources
+    }
+    ```
+    
+    Reference: `ClientModule.kt:122`
+  </Step>
+  
+  <Step title="Toggling">
+    When a module is enabled or disabled, `onToggled()` is called. This method handles state changes and fires events.
+    
+    ```kotlin
+    final override fun onToggled(state: Boolean): Boolean {
+        // Handle enable/disable logic
+        EventManager.callEvent(ModuleActivationEvent(name))
+        EventManager.callEvent(ModuleToggleEvent(name, hidden, state))
+        return state
+    }
+    ```
+    
+    Reference: `ClientModule.kt:145-171`
+  </Step>
+  
+  <Step title="Enabled Effect">
+    The `enabledEffect()` coroutine runs when the module is turned on, allowing for async initialization.
+    
+    ```kotlin
+    open suspend fun enabledEffect() {
+        // Async tasks on module enable
+    }
+    ```
+    
+    Reference: `ClientModule.kt:143`
+  </Step>
+  
+  <Step title="Running State">
+    A module is considered "running" when it's both enabled and the player is in-game.
+    
+    ```kotlin
+    override val running: Boolean
+        get() = super<EventListener>.running && inGame && (enabled || notActivatable)
+    ```
+    
+    Reference: `ClientModule.kt:74-75`
+  </Step>
+</Steps>
+
+## Module Configuration
+
+Modules can expose configurable settings through the value system:
+
+<CodeGroup>
+```kotlin Boolean Settings
+val myBoolean by boolean("MyBoolean", true)
+```
+
+```kotlin Integer Settings
+val myInt by int("MyInt", 50, 0..100)
+```
+
+```kotlin Enum Settings
+val myMode by enumChoice("MyMode", Mode.NORMAL)
+```
+
+```kotlin Float Settings
+val myFloat by float("MyFloat", 1.0f, 0.0f..5.0f)
+```
+</CodeGroup>
+
+<Note>
+  Settings can be accessed via scripts using `module.settings.<settingname>`
+</Note>
+
+## Real-World Example: KillAura
+
+Here's how a combat module is structured in practice:
+
+```kotlin
+object ModuleKillAura : ClientModule("KillAura", ModuleCategories.COMBAT) {
+    
+    // Attack speed and timing
+    val clicker = tree(KillAuraClicker)
+    val range = tree(KillAuraRange)
+    val targetTracker = tree(KillAuraTargetTracker)
+    
+    // Rotation settings
+    private val rotations = tree(KillAuraRotationsValueGroup)
+    private val pointTracker = tree(PointTracker(this))
+    
+    // Requirements for attacking
+    private val requires by multiEnumChoice<KillAuraRequirements>("Requires")
+    
+    // Bypass techniques
+    internal val raycast by enumChoice("Raycast", TRACE_ALL)
+    private val keepSprint by boolean("KeepSprint", true)
+    
+    // Inventory handling
+    internal val ignoreOpenInventory by boolean("IgnoreOpenInventory", true)
+    
+    override fun onDisabled() {
+        targetTracker.reset()
+    }
+}
+```
+
+<Info>
+  Source: `features/module/modules/combat/killaura/ModuleKillAura.kt:84-120`
+</Info>
+
+## Tags and Display
+
+Modules can display dynamic information on the HUD through tags:
+
+```kotlin
+open val tag: String?
+    get() = this.tagValue?.getTagValue()?.toString()
+```
+
+Tags are automatically shown next to the module name in the ArrayList HUD element.
+
+<Tip>
+  Use `tagBy(setting)` to automatically display a setting's value as the module tag
+</Tip>
+
+## Event Handling
+
+Modules implement the `EventListener` interface, allowing them to handle game events:
+
+```kotlin
+val tickHandler = tickHandler {
+    // Runs every game tick while module is enabled
+}
+
+val renderHandler = handler<WorldRenderEvent> { event ->
+    // Runs on world render
+}
+```
+
+## Key Bindings
+
+Each module can be bound to a keyboard key for quick toggling:
+
+```kotlin
+internal val bindValue = bind("Bind", InputBind(InputConstants.Type.KEYSYM, bind, bindAction))
+```
+
+Bind actions can be:
+- **TOGGLE** - Press once to enable, press again to disable
+- **HOLD** - Module is only active while key is held
+
+<Info>
+  Reference: `ClientModule.kt:77-84`
+</Info>
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Use Value Trees for Complex Settings">
+    Group related settings using `tree()` to create organized configuration hierarchies.
+    
+    ```kotlin
+    val autoBlock = tree(KillAuraAutoBlock)
+    ```
+  </Accordion>
+  
+  <Accordion title="Implement Proper Cleanup">
+    Always reset state in `onDisabled()` to prevent side effects:
+    
+    ```kotlin
+    override fun onDisabled() {
+        targetTracker.reset()
+        // Clean up resources
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="Use Event Priorities">
+    Control event handler execution order with priorities:
+    
+    ```kotlin
+    val handler = handler<GameTickEvent>(priority = Priority.IMPORTANT) {
+        // High priority handler
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="Document Your Module">
+    Add description keys to translation files for user-facing documentation.
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Commands" icon="terminal" href="/concepts/commands">
+    Learn about the command system for controlling modules
+  </Card>
+  <Card title="Scripts" icon="code" href="/concepts/scripts">
+    Create custom modules using JavaScript or Python
+  </Card>
+  <Card title="API Reference" icon="book" href="/api/modules">
+    Explore the complete module API documentation
+  </Card>
+  <Card title="Examples" icon="graduation-cap" href="/guides/custom-modules">
+    Follow tutorials for building your own modules
+  </Card>
+</CardGroup>

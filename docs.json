@@ -1,122 +1,148 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "LiquidBounce",
+  "theme": "aspen",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#0080FF",
+    "light": "#4DA6FF",
+    "dark": "#0066CC"
   },
-  "favicon": "/favicon.svg",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/CCBlueX/LiquidBounce"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/CCBlueX/LiquidBounce",
+      "x": "https://x.com/CCBlueX",
+      "discord": "https://liquidbounce.net/discord"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "concepts/modules",
+              "concepts/commands",
+              "concepts/scripts",
+              "concepts/themes"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Modules",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "modules/overview",
+              "modules/combat",
+              "modules/movement",
+              "modules/player",
+              "modules/render",
+              "modules/world",
+              "modules/exploit",
+              "modules/misc",
+              "modules/fun"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Features",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "features/accounts",
+              "features/friends",
+              "features/proxy",
+              "features/cosmetics",
+              "features/marketplace",
+              "features/blink"
+            ]
+          },
+          {
+            "group": "Scripting",
+            "pages": [
+              "scripting/getting-started",
+              "scripting/api-reference",
+              "scripting/custom-modules",
+              "scripting/custom-commands",
+              "scripting/examples"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/config-system",
+              "advanced/event-system",
+              "advanced/deep-learning",
+              "advanced/rendering",
+              "advanced/mixins"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/building",
+              "development/contributing",
+              "development/architecture",
+              "development/debugging"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "API Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Module API",
             "pages": [
-              "api-reference/introduction"
+              "api/modules/module-class",
+              "api/modules/module-manager",
+              "api/modules/categories"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Command API",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "api/commands/command-class",
+              "api/commands/command-manager"
+            ]
+          },
+          {
+            "group": "Script API",
+            "pages": [
+              "api/scripts/script-manager",
+              "api/scripts/bindings",
+              "api/scripts/polyglot"
+            ]
+          },
+          {
+            "group": "Event System",
+            "pages": [
+              "api/events/event-manager",
+              "api/events/event-types"
+            ]
+          },
+          {
+            "group": "Utilities",
+            "pages": [
+              "api/utils/rotation",
+              "api/utils/combat",
+              "api/utils/movement",
+              "api/utils/inventory",
+              "api/utils/render"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

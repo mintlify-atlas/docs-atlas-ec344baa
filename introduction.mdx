@@ -1,0 +1,131 @@
+---
+title: Welcome to LiquidBounce
+description: A free and open-source mixin-based injection hacked client for Minecraft using the Fabric API
+---
+
+<img
+  className="block dark:hidden"
+  src="https://raw.githubusercontent.com/CCBlueX/LiquidCloud/master/LiquidBounce/liquidbounceLogo.svg"
+  alt="LiquidBounce Logo"
+  width="200"
+/>
+<img
+  className="hidden dark:block"
+  src="https://raw.githubusercontent.com/CCBlueX/LiquidCloud/master/LiquidBounce/liquidbounceLogo.svg"
+  alt="LiquidBounce Logo"
+  width="200"
+/>
+
+## What is LiquidBounce?
+
+LiquidBounce is a free and open-source mixin-based injection hacked client using the Fabric API for Minecraft. Built with Kotlin and powered by advanced technologies like Mixins, it injects code directly into the Minecraft client at runtime without shipping any of Mojang's copyrighted code.
+
+<CardGroup cols={2}>
+  <Card
+    title="Installation guide"
+    icon="download"
+    href="/installation"
+  >
+    Get started with LiquidBounce by setting up your development workspace
+  </Card>
+  <Card
+    title="Quick start"
+    icon="rocket"
+    href="/quickstart"
+  >
+    Learn how to run the client and use your first modules
+  </Card>
+  <Card
+    title="Module system"
+    icon="puzzle-piece"
+    href="/modules"
+  >
+    Explore the 8 module categories and their powerful features
+  </Card>
+  <Card
+    title="Scripting API"
+    icon="code"
+    href="/scripting"
+  >
+    Extend LiquidBounce with custom scripts using the powerful scripting API
+  </Card>
+</CardGroup>
+
+## Key features
+
+### Comprehensive module system
+
+LiquidBounce includes hundreds of modules organized into 8 categories, each designed for specific gameplay enhancements:
+
+<CardGroup cols={2}>
+  <Card title="Combat" icon="sword">
+    Advanced combat modules like KillAura, Velocity, and AutoWeapon for PvP scenarios
+  </Card>
+  <Card title="Movement" icon="person-running">
+    Movement enhancements including Speed, Flight, Spider, and Step modules
+  </Card>
+  <Card title="Player" icon="user">
+    Player utilities like NoFall, Blink, AutoRespawn, and inventory management
+  </Card>
+  <Card title="World" icon="globe">
+    World interaction modules including Scaffold, FastBreak, Timer, and AutoTool
+  </Card>
+  <Card title="Render" icon="eye">
+    Visual enhancements like ESP, ClickGUI, Nametags, and Tracers
+  </Card>
+  <Card title="Misc" icon="ellipsis">
+    Miscellaneous utilities for various gameplay improvements
+  </Card>
+  <Card title="Exploit" icon="bug">
+    Advanced exploits for testing server security and bypassing protections
+  </Card>
+  <Card title="Fun" icon="face-smile">
+    Fun and experimental features for entertainment
+  </Card>
+</CardGroup>
+
+### Modern technology stack
+
+- **Mixin-based injection**: Modify Minecraft classes at runtime without distributing copyrighted code
+- **Fabric API**: Built on the modern Fabric modding platform for better performance and compatibility
+- **Kotlin**: Written in Kotlin for cleaner, more maintainable code
+- **Advanced UI**: Custom theme system with a sleek ClickGUI interface
+- **ScriptAPI**: Extend functionality with JavaScript/GraalVM polyglot scripts
+
+### Open source and community-driven
+
+LiquidBounce is licensed under GPLv3, meaning it's completely free and open-source. The project welcomes contributions from the community and is actively maintained by CCBlueX.
+
+<Note>
+LiquidBounce requires Gradle and Node.js to build from source. The client supports ViaFabricPlus for multi-version compatibility.
+</Note>
+
+## Example modules
+
+Here are some popular modules you can use right out of the box:
+
+- **KillAura** (`src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/killaura/ModuleKillAura.kt`): Automatically attacks enemies within range
+- **Scaffold** (`src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/scaffold/ModuleScaffold.kt`): Automatically places blocks beneath you while bridging
+- **ClickGUI** (`src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleClickGui.kt`): Access the configuration interface with a single keybind (default: Right Shift)
+- **ESP** (`src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleESP.kt`): Render boxes around entities for better visibility
+
+## Community and support
+
+<CardGroup cols={2}>
+  <Card title="Discord" icon="discord" href="https://liquidbounce.net/discord">
+    Join our Discord community for support and discussions
+  </Card>
+  <Card title="Forum" icon="comments" href="https://forums.ccbluex.net">
+    Browse the official forums for guides and help
+  </Card>
+  <Card title="GitHub" icon="github" href="https://github.com/CCBlueX/LiquidBounce">
+    View source code, report issues, and contribute
+  </Card>
+  <Card title="YouTube" icon="youtube" href="https://youtube.com/CCBlueX">
+    Watch tutorials and feature showcases
+  </Card>
+</CardGroup>
+
+## Ready to get started?
+
+Head over to the [installation guide](/installation) to set up your development workspace, or jump straight into the [quick start guide](/quickstart) to begin using LiquidBounce.

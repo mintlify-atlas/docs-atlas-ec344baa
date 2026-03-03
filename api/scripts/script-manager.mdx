@@ -1,0 +1,368 @@
+---
+title: ScriptManager
+description: Reference for the ScriptManager object and script loading system
+---
+
+The `ScriptManager` is a singleton object that manages LiquidBounce's script system. It handles loading, unloading, and managing scripts written in various languages supported by GraalVM.
+
+## Object Declaration
+
+```kotlin
+object ScriptManager
+```
+
+## Overview
+
+ScriptManager allows extending the client by loading scripts at runtime. Scripts can:
+- Add custom modules
+- Register commands
+- Create custom modes
+- Hook into game events
+- Interact with the client through the Script API
+
+## Properties
+
+### scripts
+
+Mutable set of all currently loaded scripts.
+
+```kotlin
+val scripts: MutableSet<PolyglotScript>
+```
+
+<ResponseField name="scripts" type="MutableSet<PolyglotScript>">
+  Collection of all loaded script instances
+</ResponseField>
+
+### root
+
+The directory where scripts are stored.
+
+```kotlin
+val root: File // ConfigSystem.rootFolder/scripts
+```
+
+<ResponseField name="root" type="File">
+  Root directory for script storage. Created automatically if it doesn't exist.
+</ResponseField>
+
+**Default location:** `<config_folder>/scripts/`
+
+## Methods
+
+### initializeEngine()
+
+Initializes the GraalVM polyglot engine.
+
+```kotlin
+fun initializeEngine()
+```
+
+This method must be called before loading any scripts. It:
+- Creates the GraalVM engine
+- Logs supported languages
+- Initializes the tick scheduler
+
+**Logged output example:**
+```
+[ScriptAPI] Engine Version: 23.1.0, Supported languages: [ js, python, ruby, R ]
+```
+
+### loadAll()
+
+Loads all scripts from the scripts directory.
+
+```kotlin
+fun loadAll()
+```
+
+**Behavior:**
+1. Scans the `root` directory for script files
+2. Looks for `main.*` files in subdirectories
+3. Loads scripts from marketplace installations
+4. Enables all loaded scripts
+
+**Throws:** `IllegalStateException` if engine is not initialized
+
+**Directory structure example:**
+```
+scripts/
+├── simple-script.js          # Loaded directly
+├── complex-script/
+│   ├── main.js              # Entry point (loaded)
+│   ├── utils.js             # Support file
+│   └── config.json
+└── another-script.py         # Loaded directly
+```
+
+### loadScript()
+
+Loads a specific script file.
+
+```kotlin
+fun loadScript(
+    file: File,
+    language: String = Source.findLanguage(file),
+    debugOptions: ScriptDebugOptions = ScriptDebugOptions()
+): PolyglotScript
+```
+
+<ParamField path="file" type="File" required>
+  The script file to load
+</ParamField>
+
+<ParamField path="language" type="String">
+  Script language (auto-detected from file extension if not specified)
+</ParamField>
+
+<ParamField path="debugOptions" type="ScriptDebugOptions">
+  Debug configuration for the script
+</ParamField>
+
+<ResponseField name="return" type="PolyglotScript">
+  The loaded and initialized script instance
+</ResponseField>
+
+**Throws:** `IllegalStateException` if engine is not initialized
+
+**Example:**
+```kotlin
+val script = ScriptManager.loadScript(
+    file = File(ScriptManager.root, "my-script.js"),
+    debugOptions = ScriptDebugOptions(enabled = true, port = 9229)
+)
+```
+
+### unloadScript()
+
+Unloads a specific script.
+
+```kotlin
+fun unloadScript(script: PolyglotScript)
+```
+
+<ParamField path="script" type="PolyglotScript" required>
+  The script instance to unload
+</ParamField>
+
+**Behavior:**
+1. Disables the script
+2. Closes the script context
+3. Removes from the scripts collection
+
+### unloadAll()
+
+Unloads all currently loaded scripts.
+
+```kotlin
+fun unloadAll()
+```
+
+**Behavior:**
+1. Disables all scripts
+2. Closes all script contexts
+3. Clears the scripts collection
+4. Clears tick scheduler
+5. Cleans up script context provider
+
+### enableAll()
+
+Enables all loaded scripts.
+
+```kotlin
+fun enableAll()
+```
+
+**Behavior:**
+1. Enables each script in the collection
+2. Reloads ClickGUI if any scripts were enabled
+3. Calls each script's `enable` event handler
+
+### disableAll()
+
+Disables all loaded scripts.
+
+```kotlin
+fun disableAll()
+```
+
+Calls each script's `disable` event handler and deactivates all script features.
+
+### reload()
+
+Reloads all scripts from disk.
+
+```kotlin
+fun reload()
+```
+
+**Behavior:**
+1. Disables all scripts
+2. Unloads all scripts
+3. Loads all scripts from directory
+4. Enables all scripts
+5. Logs success message
+
+**Error handling:** Catches and logs errors during unload phase, continues with loading.
+
+## Script Loading Process
+
+When a script is loaded:
+
+```kotlin:script/ScriptManager.kt
+fun loadScript(file: File, language: String, debugOptions: ScriptDebugOptions): PolyglotScript {
+    require(isInitialized) { "Cannot load scripts before the script engine is initialized." }
+
+    val script = PolyglotScript(language, file, debugOptions)
+    script.initScript()
+
+    scripts += script
+    return script
+}
+```
+
+### Initialization Steps
+
+1. **Context Creation** - GraalVM context is created with:
+   - Host access enabled
+   - IO access enabled
+   - Working directory set to script's parent folder
+   - Language-specific options (e.g., CommonJS for JavaScript)
+
+2. **Binding Setup** - Global bindings are registered:
+   - `registerScript` - Script registration function
+   - `mc` - Minecraft client instance
+   - `Client` - ScriptClient object
+   - Utility classes (RotationUtil, ItemUtil, etc.)
+
+3. **Script Evaluation** - Source code is executed
+
+4. **Load Event** - Script's `load` event handler is called
+
+5. **Validation** - Ensures script has required metadata (name, version, authors)
+
+## Language Support
+
+Supported languages depend on GraalVM installation:
+
+<CardGroup cols={2}>
+  <Card title="JavaScript" icon="js">
+    Built-in support with ECMAScript 2023 and CommonJS
+  </Card>
+  <Card title="Python" icon="python">
+    Requires GraalPython installation
+  </Card>
+  <Card title="Ruby" icon="gem">
+    Requires TruffleRuby installation
+  </Card>
+  <Card title="R" icon="r-project">
+    Requires FastR installation
+  </Card>
+</CardGroup>
+
+## Usage Examples
+
+### Basic Script Management
+
+```kotlin
+// Initialize the engine (once at startup)
+ScriptManager.initializeEngine()
+
+// Load all scripts
+ScriptManager.loadAll()
+
+// Reload scripts (useful after editing)
+ScriptManager.reload()
+
+// Unload all scripts
+ScriptManager.unloadAll()
+```
+
+### Loading Individual Scripts
+
+```kotlin
+val scriptFile = File(ScriptManager.root, "custom-module.js")
+val script = ScriptManager.loadScript(scriptFile)
+
+// Later, unload it
+ScriptManager.unloadScript(script)
+```
+
+### Checking Loaded Scripts
+
+```kotlin
+ScriptManager.scripts.forEach { script ->
+    println("${script.scriptName} v${script.scriptVersion} by ${script.scriptAuthors.joinToString(", ")}")
+}
+```
+
+### Script Access from Scripts
+
+```javascript
+// Inside a JavaScript script
+const scriptManager = Client.scriptManager;
+
+// Get all loaded scripts
+const allScripts = scriptManager.scripts;
+
+// Reload all scripts
+scriptManager.reload();
+```
+
+## Debug Support
+
+Scripts can be loaded with debugging enabled:
+
+```kotlin
+val debugOptions = ScriptDebugOptions(
+    enabled = true,
+    protocol = DebugProtocol.INSPECT,
+    port = 9229,
+    suspendOnStart = false,
+    inspectInternals = true
+)
+
+val script = ScriptManager.loadScript(
+    file = File("my-script.js"),
+    debugOptions = debugOptions
+)
+```
+
+**Debug protocols:**
+- `INSPECT` - Chrome DevTools Protocol
+- `DAP` - Debug Adapter Protocol (VS Code)
+
+## Integration with Marketplace
+
+ScriptManager automatically loads scripts from marketplace installations:
+
+```kotlin:script/ScriptManager.kt
+val files = root.listFiles { file ->
+    Source.findLanguage(file) != null || file.isDirectory
+} + MarketplaceManager.getSubscribedItemsOfType(MarketplaceItemType.SCRIPT).map { item ->
+    item.getInstallationFolder()
+}
+```
+
+Marketplace scripts are treated identically to local scripts.
+
+## Error Handling
+
+All script loading operations use error catching:
+
+```kotlin
+private fun loadCatched(file: File) = runCatching {
+    loadScript(file)
+}.onFailure {
+    logger.error("Unable to load script ${file.name}.", it)
+}.getOrNull()
+```
+
+This ensures a single faulty script doesn't prevent others from loading.
+
+## See Also
+
+- [PolyglotScript](/api/scripts/polyglot) - Individual script instance API
+- [Script Bindings](/api/scripts/bindings) - Available APIs in scripts
+- [Creating Scripts](/scripting/getting-started) - Guide to writing scripts
+- [ScriptClient](/api/scripts/bindings) - Client API access

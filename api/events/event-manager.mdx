@@ -1,0 +1,136 @@
+---
+title: "EventManager"
+description: "Core event system for handling game events in LiquidBounce"
+---
+
+## Overview
+
+The `EventManager` is the central hub for LiquidBounce's event system. It manages event registration, dispatching, and provides reactive event flows using Kotlin coroutines.
+
+## Key Features
+
+- Fast event dispatching using lookup tables
+- Support for event hooks and listeners
+- Reactive event streams via Kotlin Flows
+- Priority-based event handling
+- Automatic error handling and reporting
+
+## Core Methods
+
+### registerEventHook
+
+Registers an event hook for a specific event type.
+
+```kotlin
+fun <T : Event> registerEventHook(
+    eventClass: Class<out Event>,
+    eventHook: EventHook<T>
+): EventHook<T>
+```
+
+**Parameters:**
+- `eventClass` - The class of the event to listen for
+- `eventHook` - The hook to execute when the event is called
+
+**Returns:** The registered event hook
+
+**Example:**
+```kotlin
+val hook = EventManager.registerEventHook(GameTickEvent::class.java) { event ->
+    // Handle game tick
+}
+```
+
+### unregisterEventHook
+
+Unregisters a previously registered event hook.
+
+```kotlin
+fun <T : Event> unregisterEventHook(
+    eventClass: Class<out Event>,
+    eventHook: EventHook<T>
+)
+```
+
+### callEvent
+
+Dispatches an event to all registered listeners.
+
+```kotlin
+fun <T : Event> callEvent(event: T): T
+```
+
+**Parameters:**
+- `event` - The event instance to dispatch
+
+**Returns:** The same event instance (useful for checking if it was cancelled)
+
+**Example:**
+```kotlin
+val event = AttackEntityEvent(entity)
+EventManager.callEvent(event)
+
+if (event.isCancelled) {
+    // Event was cancelled by a handler
+}
+```
+
+### eventFlow
+
+Gets a reactive flow for a specific event type.
+
+```kotlin
+fun <T : Event> eventFlow(eventClass: Class<T>): SharedFlow<T>
+```
+
+**Parameters:**
+- `eventClass` - The class of the event to observe
+
+**Returns:** A `SharedFlow` that emits events after all hooks are executed
+
+**Example:**
+```kotlin
+val tickFlow = EventManager.eventFlow(GameTickEvent::class.java)
+
+// In a coroutine
+ticFlow.collect { event ->
+    // Handle tick event
+}
+```
+
+**Convenience function:**
+```kotlin
+// Using reified type parameter
+val tickFlow = eventFlow<GameTickEvent>()
+```
+
+## Event Lifecycle
+
+1. **Event Creation** - An event instance is created
+2. **Event Dispatch** - `callEvent()` is called with the event
+3. **Hook Execution** - All registered hooks are executed in order
+4. **Flow Emission** - Event is emitted to the reactive flow
+5. **Completion** - Event's `isCompleted` flag is set to `true`
+
+## Error Handling
+
+The EventManager automatically handles exceptions in event handlers:
+
+- `ReportedException` - Logged via ErrorHandler with detailed reporting
+- Other exceptions - Logged with event and handler context
+- Errors don't prevent other handlers from executing
+
+## Best Practices
+
+<Tip>
+Use event flows for reactive, coroutine-based event handling. Use hooks for traditional callback-style handling.
+</Tip>
+
+<Warning>
+Never perform blocking operations in event handlers as they run synchronously on the game thread.
+</Warning>
+
+## See Also
+
+- [Event Types](/api/events/event-types) - Complete list of available events
+- [Module Development](/concepts/modules) - Using events in modules

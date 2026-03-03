@@ -1,0 +1,559 @@
+---
+title: Theme System
+description: Customize LiquidBounce's user interface with Svelte-based themes
+icon: palette
+---
+
+## Overview
+
+LiquidBounce features a powerful theme system that allows complete customization of the client's user interface. Themes are built using **Svelte** and compiled to modern web components that integrate seamlessly with the client's browser-based UI.
+
+<Note>
+  Themes are stored in the `themes/` directory and can be loaded from local files, the marketplace, or bundled resources
+</Note>
+
+## Theme Manager
+
+The `ThemeManager` handles theme loading, activation, and browser integration:
+
+```kotlin
+object ThemeManager : Config("theme") {
+    internal val themesFolder = File(ConfigSystem.rootFolder, "themes")
+    val themes: List<Theme>
+    var theme: Theme?
+    var shaderEnabled by boolean("Shader", false)
+}
+```
+
+<Info>
+  Source: `integration/theme/ThemeManager.kt:47-90`
+</Info>
+
+## Theme Architecture
+
+Themes follow a specific structure for organization and functionality:
+
+<Tabs>
+  <Tab title="Theme Directory">
+    ```
+    themes/
+    └── my-theme/
+        ├── theme.json       # Theme metadata
+        ├── src/             # Svelte source files
+        │   ├── App.svelte
+        │   ├── routes/
+        │   └── components/
+        ├── public/          # Static assets
+        │   ├── logo.png
+        │   └── background.jpg
+        └── dist/            # Compiled output
+            └── bundle.js
+    ```
+  </Tab>
+  
+  <Tab title="theme.json">
+    ```json
+    {
+      "id": "my-theme",
+      "name": "My Custom Theme",
+      "version": "1.0.0",
+      "author": "YourName",
+      "description": "A beautiful custom theme",
+      "routes": [
+        "clickgui",
+        "hud",
+        "settings",
+        "marketplace"
+      ],
+      "background": {
+        "image": "public/background.jpg",
+        "shader": "shaders/background.glsl"
+      }
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Svelte Structure">
+    The theme uses Svelte components for the UI:
+    
+    ```
+    src/
+    ├── App.svelte          # Main app component
+    ├── routes/             # Route components
+    │   ├── clickgui/
+    │   ├── hud/
+    │   └── settings/
+    ├── components/         # Reusable components
+    │   ├── Button.svelte
+    │   ├── Slider.svelte
+    │   └── Module.svelte
+    └── stores/             # Svelte stores
+        └── modules.js
+    ```
+  </Tab>
+</Tabs>
+
+<Info>
+  The default LiquidBounce theme is located in `src-theme/src`
+</Info>
+
+## Theme Loading Priority
+
+Themes are loaded in a specific priority order:
+
+<Steps>
+  <Step title="Local Themes (Highest Priority)">
+    Themes in the `themes/` folder (excluding "default"):
+    
+    ```kotlin
+    themesFolder.listFiles { it.isDirectory }
+        ?.forEach { file ->
+            if (!file.name.equals("default", true)) {
+                Theme.load(Theme.Origin.LOCAL, file.relativeTo(themesFolder))
+            }
+        }
+    ```
+    
+    Reference: `ThemeManager.kt:134-146`
+  </Step>
+  
+  <Step title="Marketplace Themes">
+    Themes installed from the marketplace:
+    
+    ```kotlin
+    MarketplaceManager.getSubscribedItemsOfType(MarketplaceItemType.THEME)
+        .forEach { item ->
+            val installationFolder = item.getInstallationFolder()
+            Theme.load(Theme.Origin.MARKETPLACE, relativeFile)
+        }
+    ```
+    
+    Reference: `ThemeManager.kt:149-158`
+  </Step>
+  
+  <Step title="Bundled Theme (Fallback)">
+    The default LiquidBounce theme bundled with the client:
+    
+    ```kotlin
+    suspend fun init() {
+        includedTheme = Theme.load(Theme.Origin.RESOURCE, File("liquidbounce"))
+    }
+    ```
+    
+    Reference: `ThemeManager.kt:117-120`
+  </Step>
+</Steps>
+
+## Theme Origins
+
+Themes can originate from three sources:
+
+```kotlin
+enum class Origin(val external: Boolean) {
+    RESOURCE(false),      // Bundled with client
+    LOCAL(true),          // User's themes folder
+    MARKETPLACE(true)     // Downloaded from marketplace
+}
+```
+
+<Note>
+  External themes can be set as "temporary" for development purposes
+</Note>
+
+## Browser Integration
+
+Themes render through an integrated browser backend:
+
+<CodeGroup>
+```kotlin Open Browser
+fun openImmediate(
+    customScreenType: CustomScreenType? = null,
+    markAsStatic: Boolean = false,
+    settings: BrowserSettings
+): Browser {
+    val backend = BrowserBackendManager.backend
+    return backend.createBrowser(
+        getScreenLocation(customScreenType, markAsStatic).url,
+        settings = settings
+    )
+}
+```
+
+```kotlin Input-Aware Browser
+fun openInputAwareImmediate(
+    customScreenType: CustomScreenType? = null,
+    markAsStatic: Boolean = false,
+    settings: BrowserSettings,
+    priority: Short = 10,
+    inputAcceptor: InputAcceptor = takesInputHandler
+): Browser {
+    // Creates browser with input handling
+    // Locked to highest refresh rate
+}
+```
+</CodeGroup>
+
+<Info>
+  Source: `ThemeManager.kt:174-206`
+</Info>
+
+## Screen Types
+
+Themes can define routes for different screen types:
+
+- **ClickGUI** - Module configuration interface
+- **HUD** - Heads-up display elements
+- **Settings** - Client settings interface
+- **Marketplace** - Marketplace browser
+- **Account Manager** - Account management
+- **Custom Screens** - Plugin-defined screens
+
+```kotlin
+fun getScreenLocation(
+    customScreenType: CustomScreenType? = null,
+    markAsStatic: Boolean = false
+): ScreenLocation {
+    val theme = theme.takeIf { theme ->
+        customScreenType == null || theme?.isSupported(customScreenType.routeName) == true
+    } ?: includedTheme // Fallback to default theme
+    
+    return ScreenLocation(theme, theme.getUrl(customScreenType?.routeName, markAsStatic))
+}
+```
+
+<Info>
+  Reference: `ThemeManager.kt:216-227`
+</Info>
+
+## Background System
+
+Themes can provide custom backgrounds with optional shader support:
+
+<Tabs>
+  <Tab title="Image Background">
+    ```kotlin
+    fun loadBackgroundAsync(): CompletableFuture<Unit> = renderScope.future {
+        theme?.loadBackgroundImage()
+    }
+    
+    fun drawBackground(context: GuiGraphics, width: Int, height: Int, 
+                       mouseX: Int, mouseY: Int, delta: Float): Boolean {
+        val background = theme?.backgroundImage ?: return false
+        background.draw(context, width, height, mouseX, mouseY, delta)
+        return true
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Shader Background">
+    ```kotlin
+    var shaderEnabled by boolean("Shader", false)
+        .onChange { enabled ->
+            if (enabled) {
+                renderScope.launch {
+                    theme?.compileShader()
+                    includedTheme?.compileShader()
+                }
+            }
+            return@onChange enabled
+        }
+    
+    fun drawBackground(...): Boolean {
+        val background = if (shaderEnabled) {
+            theme?.backgroundShader
+        } else {
+            theme?.backgroundImage
+        } ?: return false
+        
+        background.draw(context, width, height, mouseX, mouseY, delta)
+        return true
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Info>
+  Reference: `ThemeManager.kt:96-106`, `237-246`
+</Info>
+
+## Building Themes
+
+Themes are built using standard web development tools:
+
+<Steps>
+  <Step title="Install Dependencies">
+    ```bash
+    cd themes/my-theme
+    npm install
+    ```
+    
+    Required dependencies:
+    - `svelte` - Component framework
+    - `vite` - Build tool
+    - `typescript` - Type safety (optional)
+  </Step>
+  
+  <Step title="Develop Theme">
+    ```bash
+    npm run dev
+    ```
+    
+    This starts a development server with hot reload at `http://localhost:5173`
+  </Step>
+  
+  <Step title="Build Production Bundle">
+    ```bash
+    npm run build
+    ```
+    
+    Creates optimized bundle in `dist/` directory
+  </Step>
+  
+  <Step title="Test in Client">
+    Place the theme in the `themes/` folder and reload:
+    
+    ```bash
+    .theme reload
+    ```
+  </Step>
+</Steps>
+
+## Default Theme Structure
+
+The bundled LiquidBounce theme serves as a reference implementation:
+
+```
+src-theme/
+├── public/              # Static assets
+├── src/
+│   ├── App.svelte      # Root component
+│   ├── app.scss        # Global styles
+│   ├── colors.scss     # Color palette
+│   ├── integration/    # Client integration
+│   ├── routes/         # Screen routes
+│   │   ├── clickgui/
+│   │   ├── hud/
+│   │   ├── settings/
+│   │   └── marketplace/
+│   ├── theme/          # Theme utilities
+│   └── util/           # Helper functions
+├── svelte.config.js
+├── vite.config.ts
+└── package.json
+```
+
+<Info>
+  Reference: `src-theme/src/` directory structure
+</Info>
+
+## Client Integration API
+
+Themes can interact with the client through the integration API:
+
+<CodeGroup>
+```javascript Module Access
+// Get all modules
+const modules = await window.client.getModules();
+
+// Toggle module
+await window.client.toggleModule("KillAura");
+
+// Get module settings
+const settings = await window.client.getModuleSettings("KillAura");
+
+// Update setting
+await window.client.updateSetting("KillAura", "Range", 4.5);
+```
+
+```javascript Events
+// Subscribe to module toggle events
+window.client.on("moduleToggle", (event) => {
+    console.log(`${event.module} ${event.enabled ? "enabled" : "disabled"}`);
+});
+
+// Subscribe to setting changes
+window.client.on("settingChange", (event) => {
+    console.log(`${event.module}.${event.setting} = ${event.value}`);
+});
+```
+
+```javascript Client State
+// Get player info
+const player = await window.client.getPlayer();
+
+// Get world info
+const world = await window.client.getWorld();
+
+// Send chat message
+await window.client.chat("Hello from theme!");
+```
+</CodeGroup>
+
+## Svelte Stores
+
+Use Svelte stores for reactive state management:
+
+```javascript
+import { writable, derived } from 'svelte/store';
+
+// Module store
+export const modules = writable([]);
+
+// Filter enabled modules
+export const enabledModules = derived(
+    modules,
+    $modules => $modules.filter(m => m.enabled)
+);
+
+// Load modules from client
+async function loadModules() {
+    const data = await window.client.getModules();
+    modules.set(data);
+}
+```
+
+## Theme Customization
+
+Customize colors, fonts, and styles:
+
+<CodeGroup>
+```scss Color Palette
+// colors.scss
+$primary: #00a8ff;
+$secondary: #6c757d;
+$success: #28a745;
+$danger: #dc3545;
+$warning: #ffc107;
+$info: #17a2b8;
+
+$background: #0a0e27;
+$surface: #1a1f3a;
+$text: #ffffff;
+$text-secondary: #a0aec0;
+```
+
+```scss Component Styles
+// app.scss
+@import './colors.scss';
+
+.module-card {
+    background: $surface;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 8px 0;
+    transition: all 0.2s;
+    
+    &:hover {
+        background: lighten($surface, 5%);
+    }
+}
+
+.module-enabled {
+    border-left: 3px solid $primary;
+}
+```
+</CodeGroup>
+
+## Resource Management
+
+The theme manager handles resource reloading:
+
+```kotlin
+internal val reloader = ResourceManagerReloadListener { resourceManager ->
+    themes.forEach { it.onResourceManagerReload(resourceManager) }
+    logger.info("Reloaded ${themes.size} themes.")
+}
+```
+
+<Info>
+  Reference: `ThemeManager.kt:108-111`
+</Info>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Use Reactive Stores" icon="bolt">
+    Leverage Svelte's reactivity for automatic UI updates
+  </Card>
+  <Card title="Optimize Assets" icon="gauge-high">
+    Compress images and minify CSS/JS for faster loading
+  </Card>
+  <Card title="Support All Routes" icon="route">
+    Implement all required screen types for full compatibility
+  </Card>
+  <Card title="Test Responsively" icon="mobile">
+    Ensure themes work at different resolutions
+  </Card>
+  <Card title="Follow Design System" icon="paintbrush">
+    Maintain consistent spacing, colors, and typography
+  </Card>
+  <Card title="Document Features" icon="book">
+    Include README with theme features and customization
+  </Card>
+</CardGroup>
+
+<Warning>
+  Themes have access to the client integration API. Only load themes from trusted sources.
+</Warning>
+
+## Publishing Themes
+
+Share your theme on the LiquidBounce Marketplace:
+
+1. Build production bundle
+2. Create `theme.json` with metadata
+3. Package theme directory
+4. Submit to marketplace with:
+   - Screenshots
+   - Description
+   - Version info
+   - Supported routes
+
+## Development Tips
+
+<AccordionGroup>
+  <Accordion title="Hot Reload During Development">
+    Use temporary theme loading for rapid iteration:
+    
+    ```kotlin
+    ThemeManager.theme = Theme.load(Theme.Origin.LOCAL, File("dev-theme"))
+    ```
+  </Accordion>
+  
+  <Accordion title="Debug Browser Console">
+    Access browser DevTools for debugging:
+    - Press F12 to open DevTools
+    - Use `console.log()` for debugging
+    - Inspect elements and network requests
+  </Accordion>
+  
+  <Accordion title="Use TypeScript">
+    Enable type safety for better development experience:
+    
+    ```typescript
+    interface Module {
+        name: string;
+        category: string;
+        enabled: boolean;
+        settings: Record<string, any>;
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Modules" icon="cube" href="/concepts/modules">
+    Learn about the module system
+  </Card>
+  <Card title="Scripts" icon="code" href="/concepts/scripts">
+    Extend themes with custom scripts
+  </Card>
+  <Card title="Theme Examples" icon="graduation-cap" href="/guides/themes">
+    Explore complete theme examples
+  </Card>
+  <Card title="API Reference" icon="book" href="/api/themes">
+    Complete theme API documentation
+  </Card>
+</CardGroup>

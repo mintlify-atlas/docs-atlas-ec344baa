@@ -1,0 +1,209 @@
+---
+title: Combat Modules
+description: Attack and defense modules for PvP combat
+icon: 'sword'
+---
+
+Combat modules enhance your fighting abilities in PvP scenarios, providing automated attacks, improved aim, and defensive capabilities.
+
+## Core Combat Modules
+
+<AccordionGroup>
+  <Accordion title="KillAura" icon="crosshairs">
+    Automatically attacks enemies within range.
+
+    **Source:** `combat/killaura/ModuleKillAura.kt`
+
+    ### Key Features
+    - Automatic enemy targeting and attack
+    - Customizable attack range and speed
+    - Smart rotation system with timing modes
+    - AutoBlock integration for defense
+    - Raycast modes for accurate targeting
+    - Criticals support for increased damage
+
+    ### Configuration Options
+    - **Range** - Attack range settings (interaction and scan range)
+    - **Clicker** - Attack speed and timing
+    - **Rotations** - Rotation timing and smoothness
+    - **Raycast** - Target validation method (None/Enemy/All)
+    - **KeepSprint** - Maintain sprint while attacking
+    - **IgnoreOpenInventory** - Continue attacking with inventory open
+  </Accordion>
+
+  <Accordion title="CrystalAura" icon="gem">
+    Automatically places and explodes end crystals for PvP.
+
+    **Source:** `combat/crystalaura/ModuleCrystalAura.kt`
+
+    ### Key Features
+    - Automatic crystal placement
+    - Intelligent crystal destruction
+    - Target prediction for better accuracy
+    - Damage calculation and optimization
+    - Multi-mode rotation support
+
+    ### Configuration Options
+    - **Range** - Crystal placement and attack range
+    - **CrystalPlacer** - Placement logic and timing
+    - **CrystalDestroyer** - Destruction strategies
+    - **Predict** - Self and target prediction
+    - **RotationMode** - Rotation handling (Normal/NoRotation)
+  </Accordion>
+
+  <Accordion title="Velocity" icon="shield">
+    Reduces or cancels knockback taken from attacks.
+
+    **Source:** `combat/velocity/ModuleVelocity.kt`
+
+    ### Key Features
+    - Horizontal and vertical velocity modification
+    - Multiple anti-knockback modes
+    - Server-specific bypasses
+  </Accordion>
+
+  <Accordion title="Aimbot" icon="bullseye">
+    Automatically aims at enemies.
+
+    **Source:** `combat/ModuleAimbot.kt`
+
+    ### Key Features
+    - Automatic target acquisition
+    - Smooth aim rotation
+    - Distance-based targeting
+    - Prediction for moving targets
+  </Accordion>
+
+  <Accordion title="AutoBow" icon="bow-arrow">
+    Automatically shoots bow at optimal charge.
+
+    **Source:** `combat/aimbot/ModuleAutoBow.kt`
+
+    ### Key Features
+    - Optimal charge detection
+    - Automatic release
+    - Projectile prediction
+  </Accordion>
+
+  <Accordion title="Backtrack" icon="clock-rotate-left">
+    Delays enemy position updates for easier hits.
+
+    **Source:** `combat/backtrack/ModuleBacktrack.kt`
+
+    ### Key Features
+    - Configurable backtrack delay
+    - Visual representation of backtracked positions
+    - Smart target selection
+  </Accordion>
+
+  <Accordion title="Criticals" icon="burst">
+    Forces critical hits on attacks.
+
+    **Source:** `combat/criticals/ModuleCriticals.kt`
+
+    ### Key Features
+    - Multiple critical modes
+    - Jump-based criticals
+    - Packet-based criticals
+    - Smart activation timing
+  </Accordion>
+</AccordionGroup>
+
+## Utility Combat Modules
+
+<AccordionGroup>
+  <Accordion title="AutoArmor" icon="shield-halved">
+    Automatically equips the best armor.
+
+    **Source:** `combat/autoarmor/ModuleAutoArmor.kt`
+
+    ### Features
+    - Automatic armor switching
+    - Best armor selection
+    - Delay configuration
+  </Accordion>
+
+  <Accordion title="AutoWeapon" icon="sword">
+    Switches to the best weapon for combat.
+
+    **Source:** `combat/ModuleAutoWeapon.kt`
+
+    ### Features
+    - Automatic weapon selection
+    - Damage-based prioritization
+  </Accordion>
+
+  <Accordion title="AutoClicker" icon="hand-pointer">
+    Automatically clicks at configured CPS.
+
+    **Source:** `combat/ModuleAutoClicker.kt`
+
+    ### Features
+    - Configurable CPS
+    - Randomization for anti-cheat
+  </Accordion>
+
+  <Accordion title="Hitbox" icon="expand">
+    Expands enemy hitboxes for easier targeting.
+
+    **Source:** `combat/ModuleHitbox.kt`
+
+    ### Features
+    - Configurable hitbox size
+    - Works with all combat modules
+  </Accordion>
+
+  <Accordion title="KeepSprint" icon="person-running">
+    Maintains sprint while attacking.
+
+    **Source:** `combat/ModuleKeepSprint.kt`
+
+    ### Features
+    - Sprint preservation
+    - Velocity maintenance
+  </Accordion>
+
+  <Accordion title="SuperKnockback" icon="hand-fist">
+    Increases knockback dealt to enemies.
+
+    **Source:** `combat/ModuleSuperKnockback.kt`
+  </Accordion>
+
+  <Accordion title="TickBase" icon="gauge">
+    Manipulates tick timing for combat advantage.
+
+    **Source:** `combat/ModuleTickBase.kt`
+  </Accordion>
+
+  <Accordion title="TpAura" icon="location-crosshairs">
+    Attacks enemies by teleporting to them.
+
+    **Source:** `combat/tpaura/ModuleTpAura.kt`
+  </Accordion>
+
+  <Accordion title="ElytraTarget" icon="wings">
+    Targets enemies while flying with elytra.
+
+    **Source:** `combat/elytratarget/ModuleElytraTarget.kt`
+  </Accordion>
+</AccordionGroup>
+
+## Other Combat Modules
+
+- **AutoLeave** - Automatically leaves when health is low
+- **AutoRod** - Automatically throws fishing rod
+- **AutoShoot** - Automatically shoots projectiles
+- **FakeLag** - Simulates lag for combat advantage
+- **MaceKill** - Optimized mace combat
+- **NoMissCooldown** - Removes attack cooldown on miss
+- **SwordBlock** - Blocks with sword (1.8 style)
+- **TimerRange** - Adjusts timer based on enemy distance
+- **ProjectileAimbot** - Aims projectile weapons
+- **DroneControl** - Controls drones for combat
+
+## Module Directory
+
+All combat modules are located in:
+```
+src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/
+```

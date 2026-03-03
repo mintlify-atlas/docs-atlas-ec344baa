@@ -1,0 +1,544 @@
+---
+title: Script Bindings
+description: Available APIs and utilities accessible from LiquidBounce scripts
+---
+
+Script bindings provide scripts with access to LiquidBounce's functionality, Minecraft APIs, and utility functions. These bindings are automatically injected into the script context when a script is loaded.
+
+## Global Objects
+
+### Client
+
+Main hub for accessing LiquidBounce subsystems.
+
+```javascript
+const client = Client;
+```
+
+<ParamField path="Client.eventManager" type="EventManager">
+  Event system for registering and dispatching events
+</ParamField>
+
+<ParamField path="Client.configSystem" type="ConfigSystem">
+  Configuration management system
+</ParamField>
+
+<ParamField path="Client.moduleManager" type="ModuleManager">
+  Module registration and management
+</ParamField>
+
+<ParamField path="Client.commandManager" type="CommandManager">
+  Command system management
+</ParamField>
+
+<ParamField path="Client.scriptManager" type="ScriptManager">
+  Script loading and management
+</ParamField>
+
+<ParamField path="Client.combatManager" type="CombatManager">
+  Combat utilities and target tracking
+</ParamField>
+
+**Example:**
+```javascript
+// Access module manager
+const moduleManager = Client.moduleManager;
+const killAura = moduleManager.getModule("KillAura");
+
+// Execute commands
+Client.commandManager.execute(".friend add Player123");
+
+// Display chat message
+Client.displayChatMessage("Hello from script!");
+```
+
+### mc
+
+Direct access to the Minecraft client instance.
+
+```javascript
+const minecraft = mc;
+```
+
+<ParamField path="mc.player" type="ClientPlayer">
+  Local player entity
+</ParamField>
+
+<ParamField path="mc.level" type="ClientLevel">
+  Current world/level
+</ParamField>
+
+<ParamField path="mc.gameMode" type="MultiPlayerGameMode">
+  Game mode handler
+</ParamField>
+
+**Example:**
+```javascript
+if (mc.player) {
+    const playerName = mc.player.getName().getString();
+    const health = mc.player.getHealth();
+    const position = mc.player.position();
+}
+```
+
+### localStorage
+
+Persistent storage shared across all scripts.
+
+```javascript
+const storage = localStorage;
+```
+
+<ParamField path="localStorage" type="ConcurrentHashMap<String, Any>">
+  Thread-safe map for storing data between scripts and sessions
+</ParamField>
+
+**Example:**
+```javascript
+// Store data
+localStorage.put("myKey", { some: "data" });
+
+// Retrieve data
+const data = localStorage.get("myKey");
+
+// Check existence
+if (localStorage.containsKey("myKey")) {
+    // ...
+}
+```
+
+## Utility Classes
+
+### RotationUtil
+
+Rotation calculations and aiming utilities.
+
+```javascript
+const rotationUtil = RotationUtil;
+```
+
+**Methods:**
+- Rotation calculations to entities/blocks
+- Rotation smoothing
+- Angle differences
+- Look-at utilities
+
+### ItemUtil
+
+Item and inventory utilities.
+
+```javascript
+const itemUtil = ItemUtil;
+```
+
+**Methods:**
+- Item type checking
+- Inventory manipulation
+- Item comparison
+- Durability checks
+
+### NetworkUtil
+
+Network packet utilities.
+
+```javascript
+const networkUtil = NetworkUtil;
+```
+
+**Methods:**
+- Send packets
+- Receive packet data
+- Connection utilities
+
+### InteractionUtil
+
+World interaction utilities.
+
+```javascript
+const interactionUtil = InteractionUtil;
+```
+
+**Methods:**
+- Block interaction
+- Entity interaction
+- Raycasting
+- Reach calculations
+
+### BlockUtil
+
+Block-related utilities.
+
+```javascript
+const blockUtil = BlockUtil;
+```
+
+**Methods:**
+- Block searching
+- Block state queries
+- Block property checks
+- Block breaking utilities
+
+### MovementUtil
+
+Player movement utilities.
+
+```javascript
+const movementUtil = MovementUtil;
+```
+
+**Methods:**
+- Speed calculations
+- Direction utilities
+- Jump helpers
+- Movement state checks
+
+### ReflectionUtil
+
+Reflection and class introspection.
+
+```javascript
+const reflectionUtil = ReflectionUtil;
+```
+
+**Methods:**
+- Field access
+- Method invocation
+- Class inspection
+
+### ParameterValidator
+
+Validation utilities for command parameters.
+
+```javascript
+const validator = ParameterValidator;
+```
+
+**Methods:**
+- Input validation
+- Type checking
+- Range validation
+
+### UnsafeThread
+
+Thread creation for unsafe operations.
+
+```javascript
+const unsafeThread = UnsafeThread;
+```
+
+<Warning>
+  Use with caution. Unsafe threads can cause race conditions and crashes if not properly synchronized.
+</Warning>
+
+### Primitives
+
+Primitive type utilities.
+
+```javascript
+const primitives = Primitives;
+```
+
+**Methods:**
+- Type conversions
+- Boxing/unboxing
+- Type checking
+
+### AsyncUtil (JavaScript only)
+
+Asynchronous utilities for JavaScript scripts.
+
+```javascript
+const asyncUtil = AsyncUtil;
+```
+
+**Features:**
+- Promise support
+- Async/await compatibility
+- Tick scheduling
+
+**Example:**
+```javascript
+// Use async/await in scripts
+const result = await AsyncUtil.runAsync(() => {
+    // Long-running operation
+    return someValue;
+});
+```
+
+## Minecraft API Classes
+
+Direct access to Minecraft classes:
+
+### Vec3i
+
+Integer 3D vector.
+
+```javascript
+const pos = new Vec3i(x, y, z);
+```
+
+### Vec3d
+
+Double-precision 3D vector.
+
+```javascript
+const position = new Vec3d(x, y, z);
+```
+
+### BlockPos
+
+Block position in the world.
+
+```javascript
+const blockPos = new BlockPos(x, y, z);
+const block = mc.level.getBlockState(blockPos);
+```
+
+### MathHelper
+
+Math utilities (Minecraft's Mth class).
+
+```javascript
+const clamped = MathHelper.clamp(value, min, max);
+const cos = MathHelper.cos(angle);
+const sin = MathHelper.sin(angle);
+```
+
+### Hand
+
+Hand enumeration for interactions.
+
+```javascript
+const mainHand = Hand.MAIN_HAND;
+const offHand = Hand.OFF_HAND;
+```
+
+### RotationAxis
+
+Rotation axis utilities.
+
+```javascript
+const xAxis = RotationAxis.POSITIVE_X;
+const yAxis = RotationAxis.POSITIVE_Y;
+const zAxis = RotationAxis.POSITIVE_Z;
+```
+
+## Script Registration Functions
+
+### registerScript()
+
+Registers script metadata.
+
+```javascript
+const script = registerScript({
+    name: "MyScript",
+    version: "1.0.0",
+    authors: ["Author1", "Author2"]
+});
+```
+
+<ParamField path="name" type="String" required>
+  Script display name
+</ParamField>
+
+<ParamField path="version" type="String" required>
+  Script version (semantic versioning recommended)
+</ParamField>
+
+<ParamField path="authors" type="String | Array<String>" required>
+  Script author(s)
+</ParamField>
+
+<ResponseField name="return" type="PolyglotScript">
+  The script instance for further configuration
+</ResponseField>
+
+### registerModule()
+
+Registers a custom module.
+
+```javascript
+script.registerModule({
+    name: "CustomModule",
+    category: "Combat",
+    description: "My custom module",
+    settings: {
+        range: Setting.float({
+            name: "Range",
+            default: 4.0,
+            range: [1.0, 6.0]
+        })
+    }
+}, module => {
+    module.on("enable", () => {
+        Client.displayChatMessage("Module enabled!");
+    });
+
+    module.on("disable", () => {
+        Client.displayChatMessage("Module disabled!");
+    });
+});
+```
+
+### registerCommand()
+
+Registers a custom command.
+
+```javascript
+script.registerCommand({
+    name: "test",
+    aliases: ["t"],
+    parameters: [
+        {
+            name: "message",
+            required: false
+        }
+    ],
+    onExecute: (message) => {
+        Client.displayChatMessage(message || "No message provided");
+    }
+});
+```
+
+### registerMode()
+
+Registers a custom mode for a mode value group.
+
+```javascript
+const killAura = Client.moduleManager.getModule("KillAura");
+const rotationMode = killAura.settings.rotationMode;
+
+script.registerMode(rotationMode, {
+    name: "CustomRotation",
+    description: "Custom rotation mode"
+}, mode => {
+    mode.on("enable", () => {
+        // Custom rotation logic
+    });
+});
+```
+
+## Setting Types
+
+The `Setting` object provides various setting types:
+
+```javascript
+const Setting = Setting;
+```
+
+**Available types:**
+- `Setting.boolean()` - Boolean toggle
+- `Setting.int()` - Integer value
+- `Setting.float()` - Float value
+- `Setting.text()` - Text input
+- `Setting.choice()` - Dropdown selection
+- `Setting.color()` - Color picker
+- `Setting.block()` - Block selector
+- `Setting.item()` - Item selector
+
+**Example:**
+```javascript
+settings: {
+    enabled: Setting.boolean({
+        name: "Enabled",
+        default: true
+    }),
+    range: Setting.float({
+        name: "Range",
+        default: 4.0,
+        range: [1.0, 6.0],
+        step: 0.1
+    }),
+    mode: Setting.choice({
+        name: "Mode",
+        default: "Single",
+        choices: ["Single", "Multi", "Switch"]
+    })
+}
+```
+
+## Event Handling
+
+Scripts can listen to events using the `on()` method:
+
+```javascript
+module.on("enable", () => {
+    // Called when module is enabled
+});
+
+module.on("disable", () => {
+    // Called when module is disabled
+});
+
+module.on("PlayerTickEvent", event => {
+    // Called every player tick
+    const player = mc.player;
+});
+
+module.on("PacketEvent", event => {
+    // Called on packet send/receive
+    const packet = event.packet;
+});
+```
+
+## Complete Example
+
+```javascript
+// Register script metadata
+const script = registerScript({
+    name: "ExampleScript",
+    version: "1.0.0",
+    authors: ["YourName"]
+});
+
+// Listen to global events
+script.on("load", () => {
+    Client.displayChatMessage("Script loaded!");
+});
+
+script.on("enable", () => {
+    Client.displayChatMessage("Script enabled!");
+});
+
+// Register a module
+script.registerModule({
+    name: "TestModule",
+    category: "Misc",
+    description: "A test module",
+    settings: {
+        message: Setting.text({
+            name: "Message",
+            default: "Hello World"
+        })
+    }
+}, module => {
+    module.on("enable", () => {
+        const msg = module.settings.message.get();
+        Client.displayChatMessage(msg);
+    });
+
+    module.on("PlayerTickEvent", event => {
+        // Do something every tick
+    });
+});
+
+// Register a command
+script.registerCommand({
+    name: "greet",
+    parameters: [
+        {
+            name: "name",
+            required: true
+        }
+    ],
+    onExecute: (name) => {
+        Client.displayChatMessage("Hello, " + name + "!");
+    }
+});
+```
+
+## See Also
+
+- [ScriptManager](/api/scripts/script-manager) - Script loading system
+- [PolyglotScript](/api/scripts/polyglot) - Script instance API
+- [Creating Scripts](/scripting/getting-started) - Script writing guide

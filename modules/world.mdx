@@ -1,0 +1,258 @@
+---
+title: World Modules
+description: World interaction and building modules
+icon: 'globe'
+---
+
+World modules help you interact with the game world more efficiently, from automated building to block breaking.
+
+## Building Modules
+
+<AccordionGroup>
+  <Accordion title="Scaffold" icon="layer-group">
+    Automatically places blocks beneath you.
+
+    **Source:** `world/scaffold/ModuleScaffold.kt`
+
+    ### Key Features
+    - Intelligent block placement
+    - Multiple building techniques
+    - Smart rotation system
+    - Auto-block selection
+    - Tower modes for vertical building
+    - SafeWalk integration
+
+    ### Building Techniques
+    - **Normal** - Standard placement
+    - **Expand** - Extended reach placement
+    - **GodBridge** - Fast bridging technique
+    - **Breezily** - Smooth bridging
+
+    ### Tower Modes
+    - **None** - No towering
+    - **Motion** - Motion-based tower
+    - **Pulldown** - Pulldown tower
+    - **Karhu** - Karhu bypass
+    - **Vulcan** - Vulcan bypass
+    - **Hypixel** - Hypixel bypass
+
+    ### Configuration Options
+    - **Delay** - Placement delay (ticks)
+    - **MinDist** - Minimum distance for placement
+    - **Timer** - Game timer speed
+    - **Technique** - Building technique
+    - **Tower** - Tower mode
+    - **SameY** - Maintain Y level
+    - **SafeWalk** - Edge protection
+    - **Rotations** - Rotation settings
+    - **Sprint** - Sprint control
+    - **AutoSpeed** - Enable speed module
+  </Accordion>
+
+  <Accordion title="AutoBuild" icon="hammer">
+    Automatically builds structures.
+
+    **Source:** `world/autobuild/ModuleAutoBuild.kt`
+
+    ### Features
+    - Schematic loading
+    - Automatic placement
+    - Multi-block structures
+  </Accordion>
+
+  <Accordion title="Surround" icon="shield">
+    Surrounds player with blocks.
+
+    **Source:** `world/ModuleSurround.kt`
+
+    ### Features
+    - Automatic obsidian placement
+    - Anti-crystal protection
+    - Center player
+  </Accordion>
+
+  <Accordion title="BlockIn" icon="box-archive">
+    Traps player in blocks.
+
+    **Source:** `world/ModuleBlockIn.kt`
+  </Accordion>
+
+  <Accordion title="BlockTrap" icon="cubes-stacked">
+    Traps enemies in blocks.
+
+    **Source:** `world/ModuleBlockTrap.kt`
+  </Accordion>
+
+  <Accordion title="AutoTrap" icon="lock">
+    Automatically traps enemies.
+
+    **Source:** `world/traps/ModuleAutoTrap.kt`
+  </Accordion>
+
+  <Accordion title="HoleFiller" icon="fill">
+    Fills holes automatically.
+
+    **Source:** `world/ModuleHoleFiller.kt`
+  </Accordion>
+
+  <Accordion title="BedDefender" icon="bed">
+    Protects your bed.
+
+    **Source:** `world/ModuleBedDefender.kt`
+  </Accordion>
+</AccordionGroup>
+
+## Breaking Modules
+
+<AccordionGroup>
+  <Accordion title="Nuker" icon="explosion">
+    Breaks blocks around you.
+
+    **Source:** `world/nuker/ModuleNuker.kt`
+
+    ### Features
+    - Configurable radius
+    - Block filtering
+    - Automatic tool selection
+    - Through-wall breaking
+  </Accordion>
+
+  <Accordion title="Fucker" icon="crosshairs">
+    Breaks specific block types.
+
+    **Source:** `world/fucker/ModuleFucker.kt`
+
+    ### Features
+    - Target specific blocks (beds, chests, etc.)
+    - Range configuration
+    - Auto-tool selection
+  </Accordion>
+
+  <Accordion title="PacketMine" icon="pickaxe">
+    Advanced mining with packet manipulation.
+
+    **Source:** `world/packetmine/ModulePacketMine.kt`
+
+    ### Features
+    - Instant break exploits
+    - Multi-mine support
+    - Packet-based breaking
+  </Accordion>
+
+  <Accordion title="FastBreak" icon="gauge-high">
+    Breaks blocks faster.
+
+    **Source:** `world/ModuleFastBreak.kt`
+
+    ### Features
+    - Configurable break speed
+    - Damage multiplier
+  </Accordion>
+
+  <Accordion title="NoSlowBreak" icon="forward">
+    Prevents breaking slowdown.
+
+    **Source:** `world/ModuleNoSlowBreak.kt`
+  </Accordion>
+</AccordionGroup>
+
+## Farming Modules
+
+<AccordionGroup>
+  <Accordion title="AutoFarm" icon="tractor">
+    Automatically farms crops.
+
+    **Source:** `world/autofarm/ModuleAutoFarm.kt`
+
+    ### Features
+    - Crop harvesting
+    - Automatic replanting
+    - Multi-crop support
+  </Accordion>
+
+  <Accordion title="Extinguish" icon="fire-extinguisher">
+    Puts out fires.
+
+    **Source:** `world/ModuleExtinguish.kt`
+  </Accordion>
+</AccordionGroup>
+
+## Placement Utilities
+
+<AccordionGroup>
+  <Accordion title="FastPlace" icon="forward-fast">
+    Places blocks faster.
+
+    **Source:** `world/ModuleFastPlace.kt`
+
+    ### Features
+    - Remove placement delay
+    - Configurable speed
+  </Accordion>
+
+  <Accordion title="AirPlace" icon="cloud">
+    Place blocks in mid-air.
+
+    **Source:** `world/ModuleAirPlace.kt`
+  </Accordion>
+
+  <Accordion title="LiquidPlace" icon="droplet">
+    Place blocks in liquids.
+
+    **Source:** `world/ModuleLiquidPlace.kt">
+  </Accordion>
+</AccordionGroup>
+
+## Utility Modules
+
+<AccordionGroup>
+  <Accordion title="AutoTool" icon="wrench">
+    Automatically selects best tool.
+
+    **Source:** `world/ModuleAutoTool.kt`
+
+    ### Features
+    - Smart tool selection
+    - Efficiency priority
+    - Auto-switch back
+  </Accordion>
+
+  <Accordion title="Timer" icon="clock">
+    Adjusts game speed.
+
+    **Source:** `world/ModuleTimer.kt`
+
+    ### Features
+    - Configurable speed multiplier
+    - Bypass modes
+  </Accordion>
+
+  <Accordion title="AutoDisable" icon="power-off">
+    Automatically disables modules.
+
+    **Source:** `world/ModuleAutoDisable.kt`
+  </Accordion>
+
+  <Accordion title="ProjectilePuncher" icon="baseball">
+    Punches projectiles.
+
+    **Source:** `world/ModuleProjectilePuncher.kt`
+
+    ### Features
+    - Auto-deflect arrows
+    - Fireball reflection
+  </Accordion>
+
+  <Accordion title="StrongholdFinder" icon="compass">
+    Finds strongholds.
+
+    **Source:** `world/ModuleStrongholdFinder.kt">
+  </Accordion>
+</AccordionGroup>
+
+## Module Directory
+
+All world modules are located in:
+```
+src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/
+```

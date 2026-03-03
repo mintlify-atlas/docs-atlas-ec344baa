@@ -1,0 +1,291 @@
+---
+title: Render Modules
+description: Visual enhancements and ESP modules
+icon: 'eye'
+---
+
+Render modules provide visual enhancements, allowing you to see entities through walls, customize your view, and add visual effects.
+
+## ESP Modules
+
+<AccordionGroup>
+  <Accordion title="ESP" icon="cube">
+    Highlights entities through walls.
+
+    **Source:** `render/esp/ModuleESP.kt`
+
+    ### Key Features
+    - Multiple ESP rendering modes
+    - Customizable colors
+    - Distance-based coloring
+    - Health-based coloring
+    - Friend highlighting
+
+    ### ESP Modes
+    - **Box** - 3D boxes around entities
+    - **2D** - 2D boxes on screen
+    - **Glow** - Minecraft glow effect
+
+    ### Color Modes
+    - **Distance** - Color based on distance
+    - **Health** - Color based on entity health
+    - **Static** - Single color
+    - **Rainbow** - Rainbow effect
+
+    ### Configuration
+    - **Mode** - ESP rendering mode
+    - **ColorMode** - Color selection method
+    - **Friends** - Friend color override
+    - **MaximumDistance** - Max render distance
+  </Accordion>
+
+  <Accordion title="Tracers" icon="lines-leaning">
+    Draws lines to entities.
+
+    **Source:** `render/ModuleTracers.kt`
+
+    ### Features
+    - Lines from player to entities
+    - Customizable colors
+    - Distance filtering
+  </Accordion>
+
+  <Accordion title="Nametags" icon="tag">
+    Enhanced nametag rendering.
+
+    **Source:** `render/nametags/ModuleNametags.kt`
+
+    ### Features
+    - Enlarged nametags
+    - Health display
+    - Distance display
+    - Armor display
+    - Enchantment info
+  </Accordion>
+
+  <Accordion title="BlockESP" icon="cubes">
+    Highlights specific blocks.
+
+    **Source:** `render/ModuleBlockESP.kt`
+
+    ### Features
+    - Configurable block types
+    - Search radius
+    - Color per block type
+  </Accordion>
+
+  <Accordion title="StorageESP" icon="box">
+    Highlights chests and storage.
+
+    **Source:** `render/ModuleStorageESP.kt`
+
+    ### Features
+    - Chest highlighting
+    - Shulker boxes
+    - Ender chests
+    - Barrel detection
+  </Accordion>
+
+  <Accordion title="HoleESP" icon="circle">
+    Highlights safe holes for PvP.
+
+    **Source:** `render/ModuleHoleESP.kt`
+  </Accordion>
+
+  <Accordion title="ItemESP" icon="diamond">
+    Highlights dropped items.
+
+    **Source:** `render/ModuleItemESP.kt`
+  </Accordion>
+
+  <Accordion title="VoidESP" icon="exclamation-triangle">
+    Shows void areas.
+
+    **Source:** `render/ModuleVoidESP.kt`
+  </Accordion>
+</AccordionGroup>
+
+## Visual Enhancements
+
+<AccordionGroup>
+  <Accordion title="ClickGui" icon="grid">
+    Main GUI for managing modules.
+
+    **Source:** `render/ModuleClickGui.kt`
+
+    ### Features
+    - Category organization
+    - Module settings
+    - Search functionality
+    - Keybind assignment
+  </Accordion>
+
+  <Accordion title="HUD" icon="display">
+    Heads-up display.
+
+    **Source:** `render/ModuleHud.kt`
+
+    ### Features
+    - Module list
+    - Coordinates
+    - FPS counter
+    - Server info
+    - Custom elements
+  </Accordion>
+
+  <Accordion title="Crosshair" icon="plus">
+    Custom crosshair rendering.
+
+    **Source:** `render/crosshair/ModuleCrosshair.kt`
+
+    ### Features
+    - Custom designs
+    - Dynamic sizing
+    - Color options
+  </Accordion>
+
+  <Accordion title="FullBright" icon="sun">
+    Increases brightness to maximum.
+
+    **Source:** `render/ModuleFullBright.kt`
+  </Accordion>
+
+  <Accordion title="XRay" icon="glasses">
+    See through blocks to find ores.
+
+    **Source:** `render/ModuleXRay.kt`
+
+    ### Features
+    - Configurable block list
+    - Opacity settings
+  </Accordion>
+
+  <Accordion title="Chams" icon="star">
+    Renders entities with special shading.
+
+    **Source:** `render/ModuleChams.kt`
+  </Accordion>
+</AccordionGroup>
+
+## Camera Modules
+
+<AccordionGroup>
+  <Accordion title="FreeCam" icon="camera">
+    Detach camera from player.
+
+    **Source:** `render/ModuleFreeCam.kt`
+
+    ### Features
+    - Free camera movement
+    - Configurable speed
+    - No collision
+  </Accordion>
+
+  <Accordion title="FreeLook" icon="rotate">
+    Look around while moving forward.
+
+    **Source:** `render/ModuleFreeLook.kt`
+  </Accordion>
+
+  <Accordion title="CameraClip" icon="expand">
+    Allows camera to clip through blocks.
+
+    **Source:** `render/cameraclip/ModuleCameraClip.kt`
+  </Accordion>
+
+  <Accordion title="Zoom" icon="magnifying-glass">
+    Optical zoom.
+
+    **Source:** `render/ModuleZoom.kt`
+  </Accordion>
+
+  <Accordion title="NoFov" icon="minimize">
+    Disables FOV changes.
+
+    **Source:** `render/ModuleNoFov.kt`
+  </Accordion>
+</AccordionGroup>
+
+## Visual Effects
+
+<AccordionGroup>
+  <Accordion title="Animations" icon="wand-magic-sparkles">
+    Customize player animations.
+
+    **Source:** `render/ModuleAnimations.kt`
+
+    ### Features
+    - 1.7 animations
+    - Swing customization
+    - Block animation
+  </Accordion>
+
+  <Accordion title="Particles" icon="sparkles">
+    Custom particle effects.
+
+    **Source:** `render/ModuleParticles.kt`
+  </Accordion>
+
+  <Accordion title="DamageParticles" icon="heart-crack">
+    Shows damage particles.
+
+    **Source:** `render/ModuleDamageParticles.kt`
+  </Accordion>
+
+  <Accordion title="Breadcrumbs" icon="shoe-prints">
+    Shows path traveled.
+
+    **Source:** `render/ModuleBreadcrumbs.kt`
+  </Accordion>
+
+  <Accordion title="Trajectories" icon="chart-line">
+    Shows projectile trajectories.
+
+    **Source:** `render/trajectories/ModuleTrajectories.kt`
+  </Accordion>
+
+  <Accordion title="JumpEffect" icon="circle-radiation">
+    Visual effect when jumping.
+
+    **Source:** `render/ModuleJumpEffect.kt`
+  </Accordion>
+</AccordionGroup>
+
+## Customization
+
+- **Aspect** - Custom aspect ratio
+- **AntiBlind** - Remove blindness effects
+- **AutoF5** - Automatic perspective switching
+- **BedPlates** - Show bed locations
+- **BetterInventory** - Enhanced inventory rendering
+- **BlockOutline** - Custom block outlines
+- **CombineMobs** - Combine mob rendering
+- **CrystalView** - Enhanced crystal rendering
+- **CustomAmbience** - Custom sky/weather
+- **Debug** - Debug information overlay
+- **Hats** - Cosmetic hats
+- **HitFX** - Hit effects
+- **ItemChams** - Item glow effect
+- **ItemTags** - Item information tags
+- **LogoffSpot** - Mark logout locations
+- **MobOwners** - Show pet owners
+- **NewChunks** - Highlight new chunks
+- **NoBob** - Remove view bobbing
+- **NoHurtCam** - Disable hurt camera shake
+- **NoSwing** - Hide swing animation
+- **ProtectionZones** - Show protected areas
+- **QuickPerspectiveSwap** - Fast perspective change
+- **Radar** - Entity radar
+- **Rotations** - Show rotation angles
+- **SilentHotbar** - Hide hotbar changes
+- **SkinChanger** - Change skin client-side
+- **SmoothCamera** - Smooth camera movement
+- **TNTTimer** - Show TNT explosion timer
+- **TrueSight** - See invisible entities
+
+## Module Directory
+
+All render modules are located in:
+```
+src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/
+```

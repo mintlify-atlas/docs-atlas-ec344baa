@@ -1,0 +1,240 @@
+---
+title: Module Categories
+description: Predefined categories for organizing modules in LiquidBounce
+---
+
+## Overview
+
+ModuleCategories provides a registry of all module categories in LiquidBounce. Categories are used to organize modules in the ClickGUI and for logical grouping.
+
+## ModuleCategory Class
+
+```kotlin
+class ModuleCategory(override val tag: String) : Tagged
+```
+
+<ParamField path="tag" type="String" required>
+  The category's display name
+</ParamField>
+
+## Available Categories
+
+ModuleCategories is an object that provides predefined category constants:
+
+```kotlin
+object ModuleCategories {
+    val COMBAT: ModuleCategory
+    val PLAYER: ModuleCategory
+    val MOVEMENT: ModuleCategory
+    val RENDER: ModuleCategory
+    val WORLD: ModuleCategory
+    val MISC: ModuleCategory
+    val EXPLOIT: ModuleCategory
+    val FUN: ModuleCategory
+    
+    val entries: Collection<ModuleCategory>
+    
+    fun byName(name: String): ModuleCategory?
+}
+```
+
+### Category Descriptions
+
+<CardGroup cols={2}>
+  <Card title="COMBAT" icon="sword">
+    Modules for combat situations: KillAura, Velocity, AutoArmor, Criticals, etc.
+  </Card>
+  
+  <Card title="MOVEMENT" icon="running">
+    Modules affecting player movement: Speed, Fly, Sprint, NoSlow, Step, etc.
+  </Card>
+  
+  <Card title="PLAYER" icon="user">
+    Player-related utilities: NoFall, AutoRespawn, ChestStealer, InventoryCleaner, etc.
+  </Card>
+  
+  <Card title="RENDER" icon="eye">
+    Visual modifications: ESP, Fullbright, Nametags, ClickGUI, HUD, etc.
+  </Card>
+  
+  <Card title="WORLD" icon="globe">
+    World interaction modules: Scaffold, Fucker, FastBreak, CrystalAura, etc.
+  </Card>
+  
+  <Card title="EXPLOIT" icon="bug">
+    Exploit-based modules: Disabler, Phase, Blink, PingSpoof, etc.
+  </Card>
+  
+  <Card title="MISC" icon="ellipsis">
+    Miscellaneous utilities: AntiBot, Teams, Spammer, NameProtect, etc.
+  </Card>
+  
+  <Card title="FUN" icon="smile">
+    Entertainment modules: Derp, SkinDerp, Twerk, Notebot, etc.
+  </Card>
+</CardGroup>
+
+## Methods
+
+### byName
+
+```kotlin
+fun byName(name: String): ModuleCategory?
+```
+
+Finds a category by name (case-insensitive). Returns `null` if not found.
+
+<ParamField path="name" type="String" required>
+  The category name to look up
+</ParamField>
+
+```kotlin
+val combat = ModuleCategories.byName("Combat")
+val movement = ModuleCategories.byName("movement") // Case-insensitive
+```
+
+### entries
+
+```kotlin
+val entries: Collection<ModuleCategory>
+```
+
+Returns a collection of all registered categories.
+
+```kotlin
+// Iterate over all categories
+ModuleCategories.entries.forEach { category ->
+    println("Category: ${category.tag}")
+}
+```
+
+## Usage Examples
+
+### Creating a Module with a Category
+
+```kotlin
+object ModuleCustomSpeed : ClientModule(
+    name = "CustomSpeed",
+    category = ModuleCategories.MOVEMENT,  // Use predefined category
+    bind = GLFW.GLFW_KEY_V
+) {
+    // Module implementation
+}
+```
+
+### Filtering Modules by Category
+
+```kotlin
+// Get all combat modules
+val combatModules = ModuleManager.filter { 
+    it.category == ModuleCategories.COMBAT 
+}
+
+// Count modules in each category
+ModuleCategories.entries.forEach { category ->
+    val count = ModuleManager.count { it.category == category }
+    println("${category.tag}: $count modules")
+}
+```
+
+### Category-based Operations
+
+```kotlin
+// Disable all movement modules
+ModuleManager
+    .filter { it.category == ModuleCategories.MOVEMENT }
+    .forEach { it.enabled = false }
+
+// Check if any render module is enabled
+val renderActive = ModuleManager.any {
+    it.category == ModuleCategories.RENDER && it.enabled
+}
+
+// Get all categories with at least one enabled module
+val activeCategories = ModuleCategories.entries.filter { category ->
+    ModuleManager.any { module ->
+        module.category == category && module.enabled
+    }
+}
+```
+
+### Registering Custom Categories
+
+While the built-in categories cover most use cases, you can theoretically register custom categories:
+
+```kotlin
+// Note: ModuleCategories.register() is private, so custom categories
+// are not officially supported. Use existing categories instead.
+
+// If you need a custom grouping, use MISC or create a subcategory
+// through naming conventions:
+object ModuleMyCustomFeature : ClientModule(
+    name = "MyCustomFeature",
+    category = ModuleCategories.MISC,
+    aliases = listOf("custom-subcategory")
+) {
+    // Implementation
+}
+```
+
+## Category Organization
+
+Categories are stored in a case-insensitive TreeMap, ensuring:
+
+- **Case-insensitive lookup**: "Combat", "combat", and "COMBAT" all work
+- **Alphabetical ordering**: Categories are ordered alphabetically
+- **No duplicates**: Each category name must be unique
+
+```kotlin
+// All of these work
+val cat1 = ModuleCategories.byName("Combat")
+val cat2 = ModuleCategories.byName("COMBAT")
+val cat3 = ModuleCategories.byName("combat")
+
+// All reference the same category
+assert(cat1 == cat2 && cat2 == cat3)
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Use Predefined Categories">
+    Always use one of the eight predefined categories rather than attempting to create custom ones. They cover all common use cases.
+  </Accordion>
+  
+  <Accordion title="Choose the Most Specific Category">
+    If a module could fit multiple categories, choose the most specific one. For example, AntiVoid is PLAYER rather than MOVEMENT, as it's specifically a player protection feature.
+  </Accordion>
+  
+  <Accordion title="MISC is for Utilities">
+    Use MISC for utility modules that don't fit other categories, like AntiBot, Teams, or chat-related features.
+  </Accordion>
+  
+  <Accordion title="Consider ClickGUI Organization">
+    Remember that categories determine how modules appear in the ClickGUI, so choose categories that make intuitive sense to users.
+  </Accordion>
+</AccordionGroup>
+
+## Category Statistics
+
+```kotlin
+// Print statistics for all categories
+ModuleCategories.entries.forEach { category ->
+    val modules = ModuleManager.filter { it.category == category }
+    val enabledCount = modules.count { it.enabled }
+    val totalCount = modules.size
+    
+    println("""
+        Category: ${category.tag}
+        Total Modules: $totalCount
+        Enabled: $enabledCount
+        Disabled: ${totalCount - enabledCount}
+    """.trimIndent())
+}
+```
+
+## See Also
+
+- [ClientModule](/api/modules/module-class) - Base class that uses categories
+- [ModuleManager](/api/modules/module-manager) - Manages modules and their categories
+- [ClickGUI](/modules/render) - Visual interface organized by categories
